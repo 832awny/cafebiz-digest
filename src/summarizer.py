@@ -89,6 +89,29 @@ def _fallback_summarize(article: Article) -> None:
             article.summary_paragraphs = [article.sapo or article.title]
 
 
+def call_gemini_json(api_key: str, prompt: str) -> Optional[list[dict]]:
+    """Shared Gemini JSON caller with model fallback (404 fail-fast, 429 backoff)."""
+    last_err: Optional[Exception] = None
+    for model in GEMINI_MODELS:
+        for attempt in range(3):
+            try:
+                raw = _call_gemini(api_key, prompt, model)
+                return _extract_json_array(raw or "")
+            except Exception as exc:
+                last_err = exc
+                if "MODEL_NOT_FOUND:" in str(exc):
+                    logger.warning("Gemini model '%s' returned 404; trying next fallback model.", model)
+                    break
+                wait = 4 * (attempt + 1)
+                if "RATE_LIMITED" in str(exc):
+                    wait = 12 * (attempt + 1)
+                logger.warning("Gemini (%s) attempt %d failed: %s. Retrying in %ds...", model, attempt + 1, exc, wait)
+                time.sleep(wait)
+
+    logger.error("All Gemini attempts failed (%s).", last_err)
+    return None
+
+
 def _summarize_batch(api_key: str, batch: list[Article]) -> None:
     articles_payload = []
     for idx, art in enumerate(batch):
@@ -114,43 +137,29 @@ def _summarize_batch(api_key: str, batch: list[Article]) -> None:
         f"Dữ liệu đầu vào:\n{json.dumps(articles_payload, ensure_ascii=False)}"
     )
 
-    last_err: Optional[Exception] = None
-    for model in GEMINI_MODELS:
-        for attempt in range(3):
-            try:
-                raw = _call_gemini(api_key, prompt, model)
-                results = _extract_json_array(raw or "")
-                by_id = {int(item["id"]): item for item in results if isinstance(item, dict) and "id" in item}
-                for idx, art in enumerate(batch):
-                    item = by_id.get(idx)
-                    if not item:
-                        _fallback_summarize(art)
-                        continue
-                    hl = item.get("highlights") or []
-                    art.highlights = [str(x).lstrip("•-–— ").strip() for x in hl if str(x).strip()][:4]
-                    sp = item.get("summary_paragraphs") or []
-                    art.summary_paragraphs = [str(x).strip() for x in sp if str(x).strip()][:2]
-                    if item.get("sapo") and str(item["sapo"]).strip():
-                        art.sapo = str(item["sapo"]).strip()
-                    if item.get("category") in {"KINH DOANH", "VĨ MÔ", "CÔNG NGHỆ", "SỐNG"}:
-                        art.category = item["category"]
-                    if not art.highlights or not art.summary_paragraphs:
-                        _fallback_summarize(art)
-                return
-            except Exception as exc:
-                last_err = exc
-                if "MODEL_NOT_FOUND:" in str(exc):
-                    logger.warning("Gemini model '%s' returned 404; trying next fallback model.", model)
-                    break
-                wait = 4 * (attempt + 1)
-                if "RATE_LIMITED" in str(exc):
-                    wait = 12 * (attempt + 1)
-                logger.warning("Gemini (%s) attempt %d failed: %s. Retrying in %ds...", model, attempt + 1, exc, wait)
-                time.sleep(wait)
+    results = call_gemini_json(api_key, prompt)
+    if not results:
+        logger.warning("Using extractive fallback for CafeBiz batch.")
+        for art in batch:
+            _fallback_summarize(art)
+        return
 
-    logger.error("All Gemini attempts failed for batch (%s). Using extractive fallback.", last_err)
-    for art in batch:
-        _fallback_summarize(art)
+    by_id = {int(item["id"]): item for item in results if isinstance(item, dict) and "id" in item}
+    for idx, art in enumerate(batch):
+        item = by_id.get(idx)
+        if not item:
+            _fallback_summarize(art)
+            continue
+        hl = item.get("highlights") or []
+        art.highlights = [str(x).lstrip("•-–— ").strip() for x in hl if str(x).strip()][:4]
+        sp = item.get("summary_paragraphs") or []
+        art.summary_paragraphs = [str(x).strip() for x in sp if str(x).strip()][:2]
+        if item.get("sapo") and str(item["sapo"]).strip():
+            art.sapo = str(item["sapo"]).strip()
+        if item.get("category") in {"KINH DOANH", "VĨ MÔ", "CÔNG NGHỆ", "SỐNG"}:
+            art.category = item["category"]
+        if not art.highlights or not art.summary_paragraphs:
+            _fallback_summarize(art)
 
 
 def summarize_articles(articles: list[Article], api_key: Optional[str] = None) -> list[Article]:

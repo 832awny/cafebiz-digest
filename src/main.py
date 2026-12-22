@@ -1,4 +1,4 @@
-"""Main entrypoint for cafebiz-digest (GitHub Pages web edition)."""
+"""Main entrypoint for cafebiz-digest (14-day archived web edition)."""
 
 from __future__ import annotations
 
@@ -10,19 +10,25 @@ from pathlib import Path
 from .scraper import fetch_latest_articles
 from .summarizer import summarize_articles
 from .telegram_sender import DEFAULT_WEB_URL, send_digest_notification
-from .web_builder import build_web_data
+from .web_builder import RETENTION_DAYS, build_web_data
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Build CafeBiz Digest JSON for GitHub Pages and send a Telegram notification."
+        description="Build CafeBiz Digest JSON archive for GitHub Pages and send a Telegram notification."
     )
     parser.add_argument("--count", type=int, default=50, help="Number of articles to include (default: 50).")
     parser.add_argument(
-        "--output",
+        "--data-dir",
         type=str,
-        default="docs/data/latest.json",
-        help="Path for the generated JSON data file (default: docs/data/latest.json).",
+        default="docs/data/cafebiz",
+        help="Directory for CafeBiz snapshot archive and index.json (default: docs/data/cafebiz).",
+    )
+    parser.add_argument(
+        "--retention-days",
+        type=int,
+        default=RETENTION_DAYS,
+        help=f"Days to retain historical snapshots (default: {RETENTION_DAYS}).",
     )
     parser.add_argument(
         "--web-url",
@@ -39,7 +45,7 @@ def main() -> int:
     )
     logger = logging.getLogger("cafebiz-digest")
 
-    logger.info("Starting CafeBiz Digest web build (target=%d articles)...", args.count)
+    logger.info("Starting CafeBiz Digest archive build (target=%d articles)...", args.count)
     articles = fetch_latest_articles(target_count=args.count)
     if not articles:
         logger.error("No articles were collected from cafebiz.vn.")
@@ -47,7 +53,11 @@ def main() -> int:
 
     summarize_articles(articles, api_key=os.getenv("GEMINI_API_KEY"))
 
-    out_file = build_web_data(articles, output_path=Path(args.output))
+    out_file = build_web_data(
+        articles,
+        data_dir=Path(args.data_dir),
+        retention_days=args.retention_days,
+    )
 
     if args.skip_telegram:
         logger.info("Skipping Telegram notification (--skip-telegram). Data ready at: %s", out_file)

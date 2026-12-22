@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAFEBIZ DIGEST — Bản tin tổng hợp mới nhất</title>
+  <title>CAFEBIZ &amp; YOUTUBE DIGEST — Bản tin tổng hợp tự động</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -16,7 +16,7 @@
       --radius: 12px;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 
-      /* Category accents matching CafeBiz Digest design */
+      /* CafeBiz category accents */
       --cat-business: #0f766e;
       --cat-business-bg: #e6f4f1;
       --cat-macro: #1d4ed8;
@@ -25,6 +25,15 @@
       --cat-tech-bg: #efe9fe;
       --cat-life: #b45309;
       --cat-life-bg: #fef4e6;
+
+      /* YouTube channel accents */
+      --yt-red: #dc2626;
+      --yt-tckd: #0f766e;
+      --yt-tckd-bg: #e6f4f1;
+      --yt-ttvq: #7c3aed;
+      --yt-ttvq-bg: #f3e8ff;
+      --yt-cafeland: #c2410c;
+      --yt-cafeland-bg: #fff7ed;
     }
 
     * {
@@ -45,15 +54,15 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Hero Header */
+    /* Hero Header */
     .hero {
       background: var(--header-bg);
       color: #fff;
-      padding: 28px 16px 24px;
+      padding: 24px 16px 0;
     }
 
     .hero-inner {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
@@ -67,20 +76,56 @@
     }
 
     .hero h1 {
-      font-size: clamp(24px, 4vw, 34px);
+      font-size: clamp(22px, 4vw, 32px);
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.15;
     }
 
     .hero-meta {
-      margin-top: 8px;
-      font-size: 14px;
+      margin-top: 6px;
+      font-size: 13.5px;
       color: #cbd5e1;
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 14px;
+      gap: 4px 12px;
       align-items: center;
+      margin-bottom: 18px;
+    }
+
+    /* Top-level Tabs */
+    .main-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 0;
+    }
+
+    .main-tab {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 20px;
+      border-radius: 10px 10px 0 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .main-tab:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .main-tab.active {
+      background: var(--surface);
+      color: var(--text);
     }
 
     /* Sticky Controls Bar */
@@ -88,18 +133,54 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
     }
 
     .controls {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .run-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .run-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .run-picker label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .run-select {
+      flex: 1;
+      max-width: 380px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
     }
 
     .filter-row {
@@ -116,7 +197,7 @@
       color: var(--muted);
       font-size: 12.5px;
       font-weight: 700;
-      padding: 7px 12px;
+      padding: 6px 12px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -146,7 +227,7 @@
     }
 
     .filter-btn.active .count {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.22);
       color: #fff;
     }
 
@@ -160,7 +241,7 @@
       flex: 1;
       border: 1px solid #d1d5db;
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 8px 14px;
       font-size: 14px;
       color: var(--text);
       background: #f9fafb;
@@ -182,15 +263,22 @@
 
     /* Main Content Container */
     main {
-      max-width: 900px;
+      max-width: 960px;
       margin: 20px auto 48px;
       padding: 0 16px;
-      display: flex;
+    }
+
+    .tab-panel {
+      display: none;
       flex-direction: column;
       gap: 20px;
     }
 
-    /* Article Card */
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Shared Card Styles */
     .article-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -234,6 +322,16 @@
       color: #9ca3af;
     }
 
+    .pill-note {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--muted);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
     .source-link {
       font-weight: 700;
       color: var(--accent, var(--cat-business));
@@ -250,7 +348,7 @@
     }
 
     .card-title {
-      font-size: clamp(18px, 2.8vw, 22px);
+      font-size: clamp(18px, 2.6vw, 21px);
       font-weight: 800;
       line-height: 1.3;
       color: var(--text);
@@ -286,6 +384,48 @@
       font-style: italic;
       color: var(--subtle);
       margin-top: 6px;
+    }
+
+    /* YouTube Layout Inside Card */
+    .yt-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+
+    .yt-thumb-link {
+      position: relative;
+      display: block;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #111827;
+      aspect-ratio: 16 / 9;
+    }
+
+    .yt-thumb-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .yt-thumb-link:hover img {
+      transform: scale(1.03);
+    }
+
+    .yt-duration {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(0, 0, 0, 0.82);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
     }
 
     .highlights-box {
@@ -344,6 +484,8 @@
 
     .card-footer {
       display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       justify-content: space-between;
       align-items: center;
       margin-top: 14px;
@@ -360,13 +502,18 @@
       font-size: 13px;
       font-weight: 700;
       text-decoration: none;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 8px;
       transition: filter 0.15s ease;
     }
 
     .btn-open:hover {
       filter: brightness(0.95);
+    }
+
+    .btn-yt {
+      background: #fee2e2;
+      color: #b91c1c;
     }
 
     .back-top {
@@ -380,7 +527,7 @@
       color: var(--text);
     }
 
-    /* States */
+    /* Empty / Error / Loading State */
     .state-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -396,7 +543,7 @@
       margin-bottom: 6px;
     }
 
-    /* Floating Back-to-top button */
+    /* Back to Top FAB */
     .fab-top {
       position: fixed;
       right: 18px;
@@ -431,9 +578,26 @@
       padding: 0 16px 32px;
     }
 
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 720px) {
+      .yt-layout {
+        grid-template-columns: 1fr;
+      }
+      .summary-text p {
+        text-align: left;
+      }
+    }
+
     @media (max-width: 600px) {
       .hero {
-        padding: 20px 14px 18px;
+        padding: 20px 14px 0;
+      }
+      .main-tab {
+        padding: 10px 14px;
+        font-size: 13px;
       }
       .card-bar {
         padding: 9px 14px;
@@ -441,8 +605,12 @@
       .card-body {
         padding: 14px 14px 16px;
       }
-      .summary-text p {
-        text-align: left;
+      .run-picker {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .run-select {
+        max-width: none;
       }
       .search-row {
         flex-direction: column;
@@ -458,68 +626,137 @@
 <body id="top">
   <header class="hero">
     <div class="hero-inner">
-      <div class="hero-kicker">Bản tin tổng hợp tự động • cafebiz.vn</div>
+      <div class="hero-kicker">Bản tin tổng hợp tự động • CafeBiz &amp; YouTube</div>
       <h1>CAFEBIZ DIGEST</h1>
       <div class="hero-meta" id="hero-meta">
-        <span>Đang tải dữ liệu bản tin mới nhất...</span>
+        <span>Đang tải dữ liệu mới nhất...</span>
       </div>
+      <nav class="main-tabs" role="tablist">
+        <button class="main-tab active" role="tab" aria-selected="true" data-tab="cafebiz">
+          📰 Bản tin CafeBiz
+        </button>
+        <button class="main-tab" role="tab" aria-selected="false" data-tab="youtube">
+          🎥 Tóm tắt YouTube
+        </button>
+      </nav>
     </div>
   </header>
 
-  <div class="controls-wrap">
+  <!-- Sticky Controls for CafeBiz -->
+  <div class="controls-wrap" id="controls-cafebiz">
     <div class="controls">
-      <div class="filter-row" id="filter-row">
-        <button class="filter-btn active" data-cat="ALL">Tất cả <span class="count" id="count-all">0</span></button>
-        <button class="filter-btn" data-cat="KINH DOANH">KINH DOANH <span class="count" id="count-business">0</span></button>
-        <button class="filter-btn" data-cat="VĨ MÔ">VĨ MÔ <span class="count" id="count-macro">0</span></button>
-        <button class="filter-btn" data-cat="CÔNG NGHỆ">CÔNG NGHỆ <span class="count" id="count-tech">0</span></button>
-        <button class="filter-btn" data-cat="SỐNG">SỐNG <span class="count" id="count-life">0</span></button>
+      <div class="run-row">
+        <div class="run-picker">
+          <label for="cb-run-select">📅 Đợt / Ngày chạy:</label>
+          <select id="cb-run-select" class="run-select">
+            <option value="">Đang tải danh sách đợt...</option>
+          </select>
+        </div>
+        <div class="result-badge" id="cb-result-badge">0 bài</div>
+      </div>
+      <div class="filter-row" id="cb-filter-row">
+        <button class="filter-btn active" data-cb-cat="ALL">Tất cả <span class="count" id="cb-count-all">0</span></button>
+        <button class="filter-btn" data-cb-cat="KINH DOANH">KINH DOANH <span class="count" id="cb-count-business">0</span></button>
+        <button class="filter-btn" data-cb-cat="VĨ MÔ">VĨ MÔ <span class="count" id="cb-count-macro">0</span></button>
+        <button class="filter-btn" data-cb-cat="CÔNG NGHỆ">CÔNG NGHỆ <span class="count" id="cb-count-tech">0</span></button>
+        <button class="filter-btn" data-cb-cat="SỐNG">SỐNG <span class="count" id="cb-count-life">0</span></button>
       </div>
       <div class="search-row">
         <input
           type="search"
-          id="search-input"
+          id="cb-search-input"
           class="search-input"
-          placeholder="Tìm kiếm theo tiêu đề, tóm tắt, từ khóa..."
+          placeholder="Tìm kiếm bài báo CafeBiz theo tiêu đề, sapo, điểm nổi bật..."
           autocomplete="off"
         />
-        <div class="result-badge" id="result-badge">0 bài</div>
       </div>
     </div>
   </div>
 
-  <main id="articles-container">
-    <div class="state-box">
-      <h2>Đang tải bản tin...</h2>
-      <p>Vui lòng chờ giây lát.</p>
+  <!-- Sticky Controls for YouTube -->
+  <div class="controls-wrap hidden" id="controls-youtube">
+    <div class="controls">
+      <div class="run-row">
+        <div class="run-picker">
+          <label for="yt-run-select">📅 Đợt / Ngày chạy:</label>
+          <select id="yt-run-select" class="run-select">
+            <option value="">Đang tải danh sách đợt...</option>
+          </select>
+        </div>
+        <div class="result-badge" id="yt-result-badge">0 video</div>
+      </div>
+      <div class="filter-row" id="yt-filter-row">
+        <button class="filter-btn active" data-yt-tag="ALL">Tất cả <span class="count" id="yt-count-all">0</span></button>
+        <button class="filter-btn" data-yt-tag="Tài chính & Kinh doanh">Tài chính &amp; Kinh doanh <span class="count" id="yt-count-tckd">0</span></button>
+        <button class="filter-btn" data-yt-tag="Thầy Trần Việt Quân">Thầy Trần Việt Quân <span class="count" id="yt-count-ttvq">0</span></button>
+        <button class="filter-btn" data-yt-tag="CafeLand">CafeLand <span class="count" id="yt-count-cafeland">0</span></button>
+      </div>
+      <div class="search-row">
+        <input
+          type="search"
+          id="yt-search-input"
+          class="search-input"
+          placeholder="Tìm kiếm video YouTube theo tiêu đề, kênh, ý chính..."
+          autocomplete="off"
+        />
+      </div>
     </div>
+  </div>
+
+  <main>
+    <section class="tab-panel active" id="panel-cafebiz">
+      <div class="state-box">
+        <h2>Đang tải bản tin CafeBiz...</h2>
+        <p>Vui lòng chờ giây lát.</p>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-youtube">
+      <div class="state-box">
+        <h2>Đang tải danh sách tóm tắt YouTube...</h2>
+        <p>Vui lòng chờ giây lát.</p>
+      </div>
+    </section>
   </main>
 
   <footer>
-    Tự động cập nhật qua GitHub Actions &amp; Gemini AI • Nguồn bài viết gốc: cafebiz.vn (đã lọc thời sự, thời tiết, showbiz/drama).
+    Tự động cập nhật qua GitHub Actions &amp; Gemini AI • Lưu trữ lịch sử CafeBiz 14 ngày &amp; YouTube 60 ngày.
   </footer>
 
   <button class="fab-top" id="fab-top" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
 
   <script>
-    const CATEGORY_STYLES = {
+    const CB_STYLES = {
       "KINH DOANH": { accent: "#0f766e", bg: "#e6f4f1" },
       "VĨ MÔ": { accent: "#1d4ed8", bg: "#ebf3ff" },
       "CÔNG NGHỆ": { accent: "#6d28d9", bg: "#efe9fe" },
       "SỐNG": { accent: "#b45309", bg: "#fef4e6" }
     };
 
-    let allArticles = [];
-    let totalCount = 0;
-    let activeCategory = "ALL";
-    let searchQuery = "";
+    const YT_STYLES = {
+      "Tài chính & Kinh doanh": { accent: "#0f766e", bg: "#e6f4f1" },
+      "Thầy Trần Việt Quân": { accent: "#7c3aed", bg: "#f3e8ff" },
+      "CafeLand": { accent: "#c2410c", bg: "#fff7ed" }
+    };
 
-    const container = document.getElementById("articles-container");
+    const state = {
+      tab: "cafebiz",
+      cb: { runs: [], articles: [], total: 0, updatedAt: "", category: "ALL", query: "" },
+      yt: { runs: [], videos: [], total: 0, updatedAt: "", tag: "ALL", query: "" }
+    };
+
     const heroMeta = document.getElementById("hero-meta");
-    const resultBadge = document.getElementById("result-badge");
-    const searchInput = document.getElementById("search-input");
-    const filterButtons = document.querySelectorAll(".filter-btn");
     const fabTop = document.getElementById("fab-top");
+
+    const cbPanel = document.getElementById("panel-cafebiz");
+    const ytPanel = document.getElementById("panel-youtube");
+    const cbControls = document.getElementById("controls-cafebiz");
+    const ytControls = document.getElementById("controls-youtube");
+
+    const cbRunSelect = document.getElementById("cb-run-select");
+    const ytRunSelect = document.getElementById("yt-run-select");
+    const cbResultBadge = document.getElementById("cb-result-badge");
+    const ytResultBadge = document.getElementById("yt-result-badge");
 
     function escapeHtml(str) {
       return String(str || "")
@@ -538,43 +775,64 @@
         .replace(/đ/g, "d");
     }
 
-    function formatIndex(num, total) {
-      const pad = String(num).padStart(2, "0");
-      const totPad = String(total).padStart(2, "0");
-      return `BÀI ${pad}/${totPad}`;
+    function pad2(n) {
+      return String(n).padStart(2, "0");
     }
 
-    function updateCounts(stats, total) {
-      document.getElementById("count-all").textContent = total;
-      document.getElementById("count-business").textContent = stats["KINH DOANH"] || 0;
-      document.getElementById("count-macro").textContent = stats["VĨ MÔ"] || 0;
-      document.getElementById("count-tech").textContent = stats["CÔNG NGHỆ"] || 0;
-      document.getElementById("count-life").textContent = stats["SỐNG"] || 0;
+    function updateHeroMeta() {
+      if (state.tab === "cafebiz") {
+        heroMeta.innerHTML = state.cb.updatedAt
+          ? `<span><strong>${state.cb.total}</strong> bài báo</span><span>•</span><span>Đợt: <strong>${escapeHtml(state.cb.updatedAt)}</strong> (GMT+7)</span><span>•</span><span>Lưu lịch sử 14 ngày</span>`
+          : `<span>Bản tin CafeBiz tổng hợp (lưu lịch sử 14 ngày)</span>`;
+      } else {
+        heroMeta.innerHTML = state.yt.updatedAt
+          ? `<span><strong>${state.yt.total}</strong> video mới</span><span>•</span><span>Đợt: <strong>${escapeHtml(state.yt.updatedAt)}</strong> (GMT+7)</span><span>•</span><span>3 kênh theo dõi</span>`
+          : `<span>Tóm tắt YouTube tự động từ 3 kênh theo dõi</span>`;
+      }
     }
 
-    function renderArticles() {
-      const q = normalizeText(searchQuery.trim());
-      const filtered = allArticles.filter((art) => {
-        if (activeCategory !== "ALL" && art.category !== activeCategory) {
-          return false;
-        }
-        if (!q) return true;
-        const haystack = normalizeText(
-          [
-            art.title,
-            art.sapo,
-            art.category,
-            ...(art.highlights || []),
-            ...(art.summary_paragraphs || [])
-          ].join(" ")
-        );
-        return haystack.includes(q);
+    function switchTab(tabName) {
+      state.tab = tabName;
+      document.querySelectorAll(".main-tab").forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
       });
 
-      resultBadge.textContent = `Hiển thị ${filtered.length}/${allArticles.length} bài`;
+      const isCb = tabName === "cafebiz";
+      cbPanel.classList.toggle("active", isCb);
+      ytPanel.classList.toggle("active", !isCb);
+      cbControls.classList.toggle("hidden", !isCb);
+      ytControls.classList.toggle("hidden", isCb);
+      updateHeroMeta();
+    }
+
+    /* ---------------- CAFEBIZ ---------------- */
+    function updateCbCounts(stats, total) {
+      document.getElementById("cb-count-all").textContent = total;
+      document.getElementById("cb-count-business").textContent = stats["KINH DOANH"] || 0;
+      document.getElementById("cb-count-macro").textContent = stats["VĨ MÔ"] || 0;
+      document.getElementById("cb-count-tech").textContent = stats["CÔNG NGHỆ"] || 0;
+      document.getElementById("cb-count-life").textContent = stats["SỐNG"] || 0;
+    }
+
+    function renderCafebiz() {
+      const q = normalizeText(state.cb.query.trim());
+      const filtered = state.cb.articles.filter((art) => {
+        if (state.cb.category !== "ALL" && art.category !== state.cb.category) return false;
+        if (!q) return true;
+        const hay = normalizeText([
+          art.title, art.sapo, art.category,
+          ...(art.highlights || []),
+          ...(art.summary_paragraphs || [])
+        ].join(" "));
+        return hay.includes(q);
+      });
+
+      cbResultBadge.textContent = `Hiển thị ${filtered.length}/${state.cb.articles.length} bài`;
 
       if (!filtered.length) {
-        container.innerHTML = `
+        cbPanel.innerHTML = `
           <div class="state-box">
             <h2>Không tìm thấy bài viết phù hợp</h2>
             <p>Hãy thử chọn chuyên mục khác hoặc xóa từ khóa tìm kiếm.</p>
@@ -583,41 +841,31 @@
         return;
       }
 
-      const html = filtered.map((art) => {
-        const style = CATEGORY_STYLES[art.category] || CATEGORY_STYLES["KINH DOANH"];
+      cbPanel.innerHTML = filtered.map((art) => {
+        const style = CB_STYLES[art.category] || CB_STYLES["KINH DOANH"];
         const imgBlock = art.image_url
-          ? `
-            <figure class="card-figure">
-              <img src="${escapeHtml(art.image_url)}" alt="${escapeHtml(art.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').style.display='none'" />
-              ${art.image_caption ? `<figcaption>${escapeHtml(art.image_caption)}</figcaption>` : ""}
-            </figure>
-          `
+          ? `<figure class="card-figure">
+               <img src="${escapeHtml(art.image_url)}" alt="${escapeHtml(art.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').style.display='none'" />
+               ${art.image_caption ? `<figcaption>${escapeHtml(art.image_caption)}</figcaption>` : ""}
+             </figure>`
           : "";
 
-        const highlightsBlock = (art.highlights && art.highlights.length)
-          ? `
-            <div class="highlights-box">
-              <div class="highlights-title">ĐIỂM NỔI BẬT</div>
-              <ul class="highlights-list">
-                ${art.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
-              </ul>
-            </div>
-          `
+        const hlBlock = (art.highlights && art.highlights.length)
+          ? `<div class="highlights-box">
+               <div class="highlights-title">ĐIỂM NỔI BẬT</div>
+               <ul class="highlights-list">${art.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>
+             </div>`
           : "";
 
-        const summaryBlock = (art.summary_paragraphs && art.summary_paragraphs.length)
-          ? `
-            <div class="summary-text">
-              ${art.summary_paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
-            </div>
-          `
+        const sumBlock = (art.summary_paragraphs && art.summary_paragraphs.length)
+          ? `<div class="summary-text">${art.summary_paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}</div>`
           : "";
 
         return `
-          <article class="article-card" id="bai-${art.id}" style="--accent:${style.accent}; --accent-bg:${style.bg};">
+          <article class="article-card" style="--accent:${style.accent}; --accent-bg:${style.bg};">
             <div class="card-bar">
               <div class="card-meta">
-                <span class="card-num">${formatIndex(art.id, totalCount)}</span>
+                <span class="card-num">BÀI ${pad2(art.id)}/${pad2(state.cb.total)}</span>
                 <span class="dot">•</span>
                 <span class="card-cat">${escapeHtml(art.category)}</span>
                 <span class="dot">•</span>
@@ -629,8 +877,8 @@
               <h2 class="card-title">${escapeHtml(art.title)}</h2>
               ${art.sapo ? `<p class="card-sapo">${escapeHtml(art.sapo)}</p>` : ""}
               ${imgBlock}
-              ${highlightsBlock}
-              ${summaryBlock}
+              ${hlBlock}
+              ${sumBlock}
               <div class="card-footer">
                 <a class="btn-open" href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer">Mở bài gốc trên CafeBiz ↗</a>
                 <a class="back-top" href="#top">↑ Lên đầu trang</a>
@@ -639,63 +887,242 @@
           </article>
         `;
       }).join("");
-
-      container.innerHTML = html;
     }
 
-    async function loadDigest() {
+    async function loadCafebizSnapshot(file) {
       try {
-        const res = await fetch(`./data/latest.json?t=${Date.now()}`);
+        const res = await fetch(`./data/cafebiz/${encodeURIComponent(file)}?t=${Date.now()}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-
-        allArticles = Array.isArray(data.articles) ? data.articles : [];
-        totalCount = data.total_articles || allArticles.length;
-        const stats = data.category_stats || {};
-
-        heroMeta.innerHTML = `
-          <span><strong>${totalCount}</strong> bài báo mới nhất</span>
-          <span>•</span>
-          <span>Cập nhật: <strong>${escapeHtml(data.updated_at || "")}</strong> (GMT+7)</span>
-        `;
-
-        updateCounts(stats, totalCount);
-        renderArticles();
+        state.cb.articles = Array.isArray(data.articles) ? data.articles : [];
+        state.cb.total = data.total_articles || state.cb.articles.length;
+        state.cb.updatedAt = data.updated_at || "";
+        updateCbCounts(data.category_stats || {}, state.cb.total);
+        renderCafebiz();
+        if (state.tab === "cafebiz") updateHeroMeta();
       } catch (err) {
-        heroMeta.innerHTML = `<span>Chưa thể tải dữ liệu bản tin</span>`;
-        container.innerHTML = `
+        cbPanel.innerHTML = `
           <div class="state-box">
-            <h2>Không tải được dữ liệu (./data/latest.json)</h2>
-            <p>Vui lòng chạy GitHub Actions để tạo bản tin mới nhất hoặc kiểm tra lại đường dẫn triển khai GitHub Pages.</p>
+            <h2>Không tải được đợt bản tin (${escapeHtml(file)})</h2>
+            <p>Vui lòng thử chọn đợt khác hoặc chạy lại GitHub Actions.</p>
           </div>
         `;
-        console.error("Failed to load digest:", err);
       }
     }
 
-    filterButtons.forEach((btn) => {
+    async function initCafebiz() {
+      try {
+        const res = await fetch(`./data/cafebiz/index.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const idx = await res.json();
+        state.cb.runs = Array.isArray(idx.runs) ? idx.runs : [];
+
+        if (!state.cb.runs.length) {
+          cbRunSelect.innerHTML = `<option value="">Chưa có đợt nào</option>`;
+          cbPanel.innerHTML = `<div class="state-box"><h2>Chưa có dữ liệu CafeBiz</h2><p>Hãy chạy workflow CafeBiz Digest để tạo đợt đầu tiên.</p></div>`;
+          return;
+        }
+
+        cbRunSelect.innerHTML = state.cb.runs
+          .map((r) => `<option value="${escapeHtml(r.file)}">${escapeHtml(r.label || r.updated_at || r.id)}</option>`)
+          .join("");
+
+        await loadCafebizSnapshot(state.cb.runs[0].file);
+      } catch (err) {
+        // Fallback to legacy latest.json if archive index is not generated yet
+        try {
+          const res = await fetch(`./data/latest.json?t=${Date.now()}`);
+          if (!res.ok) throw err;
+          const data = await res.json();
+          state.cb.articles = Array.isArray(data.articles) ? data.articles : [];
+          state.cb.total = data.total_articles || state.cb.articles.length;
+          state.cb.updatedAt = data.updated_at || "";
+          cbRunSelect.innerHTML = `<option value="">Bản mới nhất (${escapeHtml(state.cb.updatedAt)})</option>`;
+          updateCbCounts(data.category_stats || {}, state.cb.total);
+          renderCafebiz();
+          if (state.tab === "cafebiz") updateHeroMeta();
+        } catch (e2) {
+          cbRunSelect.innerHTML = `<option value="">Chưa có dữ liệu</option>`;
+          cbPanel.innerHTML = `<div class="state-box"><h2>Chưa tải được dữ liệu CafeBiz</h2><p>Vui lòng chạy GitHub Actions để tạo dữ liệu trong docs/data/cafebiz/.</p></div>`;
+        }
+      }
+    }
+
+    /* ---------------- YOUTUBE ---------------- */
+    function updateYtCounts(stats, total) {
+      document.getElementById("yt-count-all").textContent = total;
+      document.getElementById("yt-count-tckd").textContent = stats["Tài chính & Kinh doanh"] || 0;
+      document.getElementById("yt-count-ttvq").textContent = stats["Thầy Trần Việt Quân"] || 0;
+      document.getElementById("yt-count-cafeland").textContent = stats["CafeLand"] || 0;
+    }
+
+    function renderYoutube() {
+      const q = normalizeText(state.yt.query.trim());
+      const filtered = state.yt.videos.filter((v) => {
+        if (state.yt.tag !== "ALL" && v.channel_tag !== state.yt.tag) return false;
+        if (!q) return true;
+        const hay = normalizeText([
+          v.title, v.channel_tag, v.channel_handle,
+          ...(v.highlights || []),
+          ...(v.summary_paragraphs || [])
+        ].join(" "));
+        return hay.includes(q);
+      });
+
+      ytResultBadge.textContent = `Hiển thị ${filtered.length}/${state.yt.videos.length} video`;
+
+      if (!filtered.length) {
+        ytPanel.innerHTML = `
+          <div class="state-box">
+            <h2>Không tìm thấy video phù hợp</h2>
+            <p>Hãy thử chọn kênh khác hoặc xóa từ khóa tìm kiếm.</p>
+          </div>
+        `;
+        return;
+      }
+
+      ytPanel.innerHTML = filtered.map((v) => {
+        const style = YT_STYLES[v.channel_tag] || YT_STYLES["Tài chính & Kinh doanh"];
+        const srcBadge = v.transcript_source === "transcript" ? "Phụ đề tiếng Việt" : "Theo mô tả video";
+        const thumbUrl = v.thumbnail_url || (v.video_id ? `https://i.ytimg.com/vi/${v.video_id}/hqdefault.jpg` : "");
+
+        const hlBlock = (v.highlights && v.highlights.length)
+          ? `<div class="highlights-box" style="margin-bottom:0;">
+               <div class="highlights-title">Ý CHÍNH</div>
+               <ul class="highlights-list">${v.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>
+             </div>`
+          : "";
+
+        const sumBlock = (v.summary_paragraphs && v.summary_paragraphs.length)
+          ? `<div class="summary-text">${v.summary_paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}</div>`
+          : "";
+
+        return `
+          <article class="article-card" style="--accent:${style.accent}; --accent-bg:${style.bg};">
+            <div class="card-bar">
+              <div class="card-meta">
+                <span class="card-num">VIDEO ${pad2(v.id)}/${pad2(state.yt.total)}</span>
+                <span class="dot">•</span>
+                <span class="card-cat">${escapeHtml(v.channel_tag)}</span>
+                ${v.upload_date ? `<span class="dot">•</span><span>${escapeHtml(v.upload_date)}</span>` : ""}
+                <span class="pill-note">${srcBadge}</span>
+              </div>
+              <a class="source-link" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">Mở YouTube ↗</a>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">${escapeHtml(v.title)}</h2>
+              <div class="yt-layout">
+                <a class="yt-thumb-link" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">
+                  <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(v.title)}" loading="lazy" referrerpolicy="no-referrer" />
+                  ${v.duration ? `<span class="yt-duration">${escapeHtml(v.duration)}</span>` : ""}
+                </a>
+                ${hlBlock}
+              </div>
+              ${sumBlock}
+              <div class="card-footer">
+                <a class="btn-open btn-yt" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">▶ Xem video trên YouTube ↗</a>
+                <a class="back-top" href="#top">↑ Lên đầu trang</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadYoutubeSnapshot(file) {
+      try {
+        const res = await fetch(`./data/youtube/${encodeURIComponent(file)}?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.yt.videos = Array.isArray(data.videos) ? data.videos : [];
+        state.yt.total = data.total_videos || state.yt.videos.length;
+        state.yt.updatedAt = data.updated_at || "";
+        updateYtCounts(data.channel_stats || {}, state.yt.total);
+        renderYoutube();
+        if (state.tab === "youtube") updateHeroMeta();
+      } catch (err) {
+        ytPanel.innerHTML = `
+          <div class="state-box">
+            <h2>Không tải được đợt tóm tắt YouTube (${escapeHtml(file)})</h2>
+            <p>Vui lòng thử chọn đợt khác hoặc chạy lại workflow YouTube Digest.</p>
+          </div>
+        `;
+      }
+    }
+
+    async function initYoutube() {
+      try {
+        const res = await fetch(`./data/youtube/index.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const idx = await res.json();
+        state.yt.runs = Array.isArray(idx.runs) ? idx.runs : [];
+
+        if (!state.yt.runs.length) {
+          ytRunSelect.innerHTML = `<option value="">Chưa có đợt nào</option>`;
+          ytPanel.innerHTML = `<div class="state-box"><h2>Chưa có dữ liệu YouTube</h2><p>Hãy chạy workflow YouTube Digest để tạo đợt tóm tắt đầu tiên.</p></div>`;
+          return;
+        }
+
+        ytRunSelect.innerHTML = state.yt.runs
+          .map((r) => `<option value="${escapeHtml(r.file)}">${escapeHtml(r.label || r.updated_at || r.id)}</option>`)
+          .join("");
+
+        await loadYoutubeSnapshot(state.yt.runs[0].file);
+      } catch (err) {
+        ytRunSelect.innerHTML = `<option value="">Chưa có đợt nào</option>`;
+        ytPanel.innerHTML = `<div class="state-box"><h2>Chưa có dữ liệu YouTube</h2><p>Vui lòng chạy GitHub Actions (YouTube Digest) để tạo bản tóm tắt đầu tiên cho 3 kênh theo dõi.</p></div>`;
+      }
+    }
+
+    /* ---------------- EVENTS ---------------- */
+    document.querySelectorAll(".main-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    cbRunSelect.addEventListener("change", (e) => {
+      if (e.target.value) loadCafebizSnapshot(e.target.value);
+    });
+    ytRunSelect.addEventListener("change", (e) => {
+      if (e.target.value) loadYoutubeSnapshot(e.target.value);
+    });
+
+    document.querySelectorAll("[data-cb-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        filterButtons.forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("[data-cb-cat]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        activeCategory = btn.dataset.cat;
-        renderArticles();
+        state.cb.category = btn.dataset.cbCat;
+        renderCafebiz();
       });
     });
 
-    searchInput.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderArticles();
+    document.querySelectorAll("[data-yt-tag]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-yt-tag]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.yt.tag = btn.dataset.ytTag;
+        renderYoutube();
+      });
+    });
+
+    document.getElementById("cb-search-input").addEventListener("input", (e) => {
+      state.cb.query = e.target.value;
+      renderCafebiz();
+    });
+
+    document.getElementById("yt-search-input").addEventListener("input", (e) => {
+      state.yt.query = e.target.value;
+      renderYoutube();
     });
 
     window.addEventListener("scroll", () => {
       fabTop.classList.toggle("show", window.scrollY > 500);
     });
-
     fabTop.addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    loadDigest();
+    initCafebiz();
+    initYoutube();
   </script>
 </body>
 </html>
