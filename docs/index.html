@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAFEBIZ DIGEST — Bản tin tổng hợp mới nhất</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --subtle: #6b7280;
+      --border: #e5e7eb;
+      --header-bg: #0f172a;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+
+      /* Category accents matching CafeBiz Digest design */
+      --cat-business: #0f766e;
+      --cat-business-bg: #e6f4f1;
+      --cat-macro: #1d4ed8;
+      --cat-macro-bg: #ebf3ff;
+      --cat-tech: #6d28d9;
+      --cat-tech-bg: #efe9fe;
+      --cat-life: #b45309;
+      --cat-life-bg: #fef4e6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Hero Header */
+    .hero {
+      background: var(--header-bg);
+      color: #fff;
+      padding: 28px 16px 24px;
+    }
+
+    .hero-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #5eead4;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .hero h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .hero-meta {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      align-items: center;
+    }
+
+    /* Sticky Controls Bar */
+    .controls-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .controls {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-btn .count {
+      font-size: 11px;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: var(--subtle);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .filter-btn:hover {
+      border-color: #9ca3af;
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--header-bg);
+      border-color: var(--header-bg);
+      color: #fff;
+    }
+
+    .filter-btn.active .count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 14px;
+      color: var(--text);
+      background: #f9fafb;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--cat-business);
+      background: #fff;
+    }
+
+    .result-badge {
+      font-size: 12.5px;
+      color: var(--subtle);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    /* Main Content Container */
+    main {
+      max-width: 900px;
+      margin: 20px auto 48px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Article Card */
+    .article-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-left: 5px solid var(--accent, var(--cat-business));
+      background: var(--accent-bg, var(--cat-business-bg));
+      font-size: 12.5px;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .card-num {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .card-cat {
+      font-weight: 800;
+      color: var(--accent, var(--cat-business));
+      letter-spacing: 0.02em;
+    }
+
+    .dot {
+      color: #9ca3af;
+    }
+
+    .source-link {
+      font-weight: 700;
+      color: var(--accent, var(--cat-business));
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .source-link:hover {
+      text-decoration: underline;
+    }
+
+    .card-body {
+      padding: 18px 20px 20px;
+    }
+
+    .card-title {
+      font-size: clamp(18px, 2.8vw, 22px);
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .card-sapo {
+      border-left: 4px solid var(--accent, var(--cat-business));
+      padding: 2px 0 2px 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      font-style: italic;
+      color: #1f2937;
+      margin-bottom: 14px;
+    }
+
+    .card-figure {
+      margin: 0 0 16px;
+      text-align: center;
+    }
+
+    .card-figure img {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #f3f4f6;
+      display: block;
+    }
+
+    .card-figure figcaption {
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--subtle);
+      margin-top: 6px;
+    }
+
+    .highlights-box {
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-left: 5px solid var(--accent, var(--cat-business));
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .highlights-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent, var(--cat-business));
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .highlights-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .highlights-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 14px;
+      color: #1f2937;
+      line-height: 1.5;
+    }
+
+    .highlights-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent, var(--cat-business));
+      font-weight: 800;
+    }
+
+    .summary-text p {
+      font-size: 14.5px;
+      color: #1f2937;
+      line-height: 1.65;
+      margin-bottom: 10px;
+      text-align: justify;
+    }
+
+    .summary-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .btn-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-bg, var(--cat-business-bg));
+      color: var(--accent, var(--cat-business));
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: filter 0.15s ease;
+    }
+
+    .btn-open:hover {
+      filter: brightness(0.95);
+    }
+
+    .back-top {
+      font-size: 12.5px;
+      color: #64748b;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .back-top:hover {
+      color: var(--text);
+    }
+
+    /* States */
+    .state-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .state-box h2 {
+      font-size: 17px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    /* Floating Back-to-top button */
+    .fab-top {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: none;
+      background: var(--header-bg);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .fab-top.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fab-top:hover {
+      transform: translateY(-2px);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--subtle);
+      font-size: 12.5px;
+      padding: 0 16px 32px;
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 20px 14px 18px;
+      }
+      .card-bar {
+        padding: 9px 14px;
+      }
+      .card-body {
+        padding: 14px 14px 16px;
+      }
+      .summary-text p {
+        text-align: left;
+      }
+      .search-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .result-badge {
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-kicker">Bản tin tổng hợp tự động • cafebiz.vn</div>
+      <h1>CAFEBIZ DIGEST</h1>
+      <div class="hero-meta" id="hero-meta">
+        <span>Đang tải dữ liệu bản tin mới nhất...</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls-wrap">
+    <div class="controls">
+      <div class="filter-row" id="filter-row">
+        <button class="filter-btn active" data-cat="ALL">Tất cả <span class="count" id="count-all">0</span></button>
+        <button class="filter-btn" data-cat="KINH DOANH">KINH DOANH <span class="count" id="count-business">0</span></button>
+        <button class="filter-btn" data-cat="VĨ MÔ">VĨ MÔ <span class="count" id="count-macro">0</span></button>
+        <button class="filter-btn" data-cat="CÔNG NGHỆ">CÔNG NGHỆ <span class="count" id="count-tech">0</span></button>
+        <button class="filter-btn" data-cat="SỐNG">SỐNG <span class="count" id="count-life">0</span></button>
+      </div>
+      <div class="search-row">
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Tìm kiếm theo tiêu đề, tóm tắt, từ khóa..."
+          autocomplete="off"
+        />
+        <div class="result-badge" id="result-badge">0 bài</div>
+      </div>
+    </div>
+  </div>
+
+  <main id="articles-container">
+    <div class="state-box">
+      <h2>Đang tải bản tin...</h2>
+      <p>Vui lòng chờ giây lát.</p>
+    </div>
+  </main>
+
+  <footer>
+    Tự động cập nhật qua GitHub Actions &amp; Gemini AI • Nguồn bài viết gốc: cafebiz.vn (đã lọc thời sự, thời tiết, showbiz/drama).
+  </footer>
+
+  <button class="fab-top" id="fab-top" title="Lên đầu trang" aria-label="Lên đầu trang">↑</button>
+
+  <script>
+    const CATEGORY_STYLES = {
+      "KINH DOANH": { accent: "#0f766e", bg: "#e6f4f1" },
+      "VĨ MÔ": { accent: "#1d4ed8", bg: "#ebf3ff" },
+      "CÔNG NGHỆ": { accent: "#6d28d9", bg: "#efe9fe" },
+      "SỐNG": { accent: "#b45309", bg: "#fef4e6" }
+    };
+
+    let allArticles = [];
+    let totalCount = 0;
+    let activeCategory = "ALL";
+    let searchQuery = "";
+
+    const container = document.getElementById("articles-container");
+    const heroMeta = document.getElementById("hero-meta");
+    const resultBadge = document.getElementById("result-badge");
+    const searchInput = document.getElementById("search-input");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const fabTop = document.getElementById("fab-top");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d");
+    }
+
+    function formatIndex(num, total) {
+      const pad = String(num).padStart(2, "0");
+      const totPad = String(total).padStart(2, "0");
+      return `BÀI ${pad}/${totPad}`;
+    }
+
+    function updateCounts(stats, total) {
+      document.getElementById("count-all").textContent = total;
+      document.getElementById("count-business").textContent = stats["KINH DOANH"] || 0;
+      document.getElementById("count-macro").textContent = stats["VĨ MÔ"] || 0;
+      document.getElementById("count-tech").textContent = stats["CÔNG NGHỆ"] || 0;
+      document.getElementById("count-life").textContent = stats["SỐNG"] || 0;
+    }
+
+    function renderArticles() {
+      const q = normalizeText(searchQuery.trim());
+      const filtered = allArticles.filter((art) => {
+        if (activeCategory !== "ALL" && art.category !== activeCategory) {
+          return false;
+        }
+        if (!q) return true;
+        const haystack = normalizeText(
+          [
+            art.title,
+            art.sapo,
+            art.category,
+            ...(art.highlights || []),
+            ...(art.summary_paragraphs || [])
+          ].join(" ")
+        );
+        return haystack.includes(q);
+      });
+
+      resultBadge.textContent = `Hiển thị ${filtered.length}/${allArticles.length} bài`;
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="state-box">
+            <h2>Không tìm thấy bài viết phù hợp</h2>
+            <p>Hãy thử chọn chuyên mục khác hoặc xóa từ khóa tìm kiếm.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const html = filtered.map((art) => {
+        const style = CATEGORY_STYLES[art.category] || CATEGORY_STYLES["KINH DOANH"];
+        const imgBlock = art.image_url
+          ? `
+            <figure class="card-figure">
+              <img src="${escapeHtml(art.image_url)}" alt="${escapeHtml(art.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').style.display='none'" />
+              ${art.image_caption ? `<figcaption>${escapeHtml(art.image_caption)}</figcaption>` : ""}
+            </figure>
+          `
+          : "";
+
+        const highlightsBlock = (art.highlights && art.highlights.length)
+          ? `
+            <div class="highlights-box">
+              <div class="highlights-title">ĐIỂM NỔI BẬT</div>
+              <ul class="highlights-list">
+                ${art.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+              </ul>
+            </div>
+          `
+          : "";
+
+        const summaryBlock = (art.summary_paragraphs && art.summary_paragraphs.length)
+          ? `
+            <div class="summary-text">
+              ${art.summary_paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+            </div>
+          `
+          : "";
+
+        return `
+          <article class="article-card" id="bai-${art.id}" style="--accent:${style.accent}; --accent-bg:${style.bg};">
+            <div class="card-bar">
+              <div class="card-meta">
+                <span class="card-num">${formatIndex(art.id, totalCount)}</span>
+                <span class="dot">•</span>
+                <span class="card-cat">${escapeHtml(art.category)}</span>
+                <span class="dot">•</span>
+                <span>${escapeHtml(art.published_at || "")}</span>
+              </div>
+              <a class="source-link" href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer">Đọc bài gốc ↗</a>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">${escapeHtml(art.title)}</h2>
+              ${art.sapo ? `<p class="card-sapo">${escapeHtml(art.sapo)}</p>` : ""}
+              ${imgBlock}
+              ${highlightsBlock}
+              ${summaryBlock}
+              <div class="card-footer">
+                <a class="btn-open" href="${escapeHtml(art.url)}" target="_blank" rel="noopener noreferrer">Mở bài gốc trên CafeBiz ↗</a>
+                <a class="back-top" href="#top">↑ Lên đầu trang</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      container.innerHTML = html;
+    }
+
+    async function loadDigest() {
+      try {
+        const res = await fetch(`./data/latest.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        allArticles = Array.isArray(data.articles) ? data.articles : [];
+        totalCount = data.total_articles || allArticles.length;
+        const stats = data.category_stats || {};
+
+        heroMeta.innerHTML = `
+          <span><strong>${totalCount}</strong> bài báo mới nhất</span>
+          <span>•</span>
+          <span>Cập nhật: <strong>${escapeHtml(data.updated_at || "")}</strong> (GMT+7)</span>
+        `;
+
+        updateCounts(stats, totalCount);
+        renderArticles();
+      } catch (err) {
+        heroMeta.innerHTML = `<span>Chưa thể tải dữ liệu bản tin</span>`;
+        container.innerHTML = `
+          <div class="state-box">
+            <h2>Không tải được dữ liệu (./data/latest.json)</h2>
+            <p>Vui lòng chạy GitHub Actions để tạo bản tin mới nhất hoặc kiểm tra lại đường dẫn triển khai GitHub Pages.</p>
+          </div>
+        `;
+        console.error("Failed to load digest:", err);
+      }
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.cat;
+        renderArticles();
+      });
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderArticles();
+    });
+
+    window.addEventListener("scroll", () => {
+      fabTop.classList.toggle("show", window.scrollY > 500);
+    });
+
+    fabTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    loadDigest();
+  </script>
+</body>
+</html>

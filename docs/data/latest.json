@@ -1,0 +1,109 @@
+{
+  "title": "CAFEBIZ DIGEST",
+  "subtitle": "Bản tin tổng hợp 5 bài báo mới nhất (Kinh doanh • Vĩ mô • Công nghệ • Sống)",
+  "updated_at": "22/12/2026 14:45",
+  "updated_iso": "2026-12-22T14:45:13.611507+07:00",
+  "total_articles": 5,
+  "category_stats": {
+    "KINH DOANH": 1,
+    "CÔNG NGHỆ": 1,
+    "SỐNG": 3
+  },
+  "articles": [
+    {
+      "id": 1,
+      "category": "KINH DOANH",
+      "published_at": "22/12/2026 14:36",
+      "title": "Một doanh nghiệp lọc dầu bất ngờ tuyên bố sản xuất nước ngọt đóng chai",
+      "sapo": "Sản phẩm nước uống này hiện đã được đưa vào sử dụng tại các phòng họp của doanh nghiệp",
+      "highlights": [
+        "Tổng Công ty Lọc hóa dầu Việt Nam (BSR) vừa giới thiệu CINÉA, sản phẩm nước uống hương quế được doanh nghiệp phối hợp với Công ty cổ phần Dịch vụ Dầu khí Thái Bình nghiên cứu, phát triển và sản xuất, lấy cảm hứng từ quế...",
+        "Theo BSR, sản phẩm được phát triển từ ý tưởng tạo ra một loại nước uống mang hương vị địa phương, phục vụ người lao động, khách hàng và đối tác.",
+        "CINÉA kết hợp hương quế với nước uống, hiện đã được đưa vào sử dụng tại các phòng họp của doanh nghiệp."
+      ],
+      "summary_paragraphs": [
+        "Tổng Công ty Lọc hóa dầu Việt Nam (BSR) vừa giới thiệu CINÉA, sản phẩm nước uống hương quế được doanh nghiệp phối hợp với Công ty cổ phần Dịch vụ Dầu khí Thái Bình nghiên cứu, phát triển và sản xuất, lấy cảm hứng từ quế Trà Bồng, đặc sản của tỉnh Quảng Ngãi. Theo BSR, sản phẩm được phát triển từ ý tưởng tạo ra một loại nước uống mang hương vị địa phương, phục vụ người lao động, khách hàng và đối tác.",
+        "CINÉA kết hợp hương quế với nước uống, hiện đã được đưa vào sử dụng tại các phòng họp của doanh nghiệp. Tên gọi CINÉA được ghép từ \"CIN\" (Cinnamon - quế) và \"ÉA\", gợi liên tưởng đến nước và sự tinh khiết."
+      ],
+      "image_url": "https://cafebiz.cafebizcdn.vn/162123310254002176/2026/12/22/4-2-1797924925007-1797924927376585880718.jpg",
+      "image_caption": "Sản phẩm nước uống hương quế do BSR phát triển và sản xuất.",
+      "url": "https://cafebiz.vn/mot-doanh-nghiep-loc-dau-bat-ngo-tuyen-bo-san-xuat-nuoc-ngot-dong-chai-176261222143717991.chn"
+    },
+    {
+      "id": 2,
+      "category": "SỐNG",
+      "published_at": "22/12/2026 14:35",
+      "title": "Không cứu người gặp nạn, cựu CSGT ở Đắk Lắk bị đề nghị mức án 2 năm 6 tháng tù",
+      "sapo": "Viện kiểm sát đề nghị tuyên phạt cựu Thiếu tá CSGT Nguyễn Quang Hoàng 2 năm 6 tháng tù về tội không cứu giúp người đang ở trong tình trạng nguy hiểm đến tính mạng.",
+      "highlights": [
+        "Ngày 22/12, TAND khu vực 8, tỉnh Đắk Lắk mở phiên xét xử sơ thẩm bị cáo Nguyễn Quang Hoàng (38 tuổi, trú xã Liên Sơn Lắk), cựu Thiếu tá CSGT Công an tỉnh Đắk Lắk, về tội “Không cứu giúp người đang ở trong tình trạng nguy...",
+        "(18 tuổi, trú buôn Cư Bang, xã Cư Pơng, tỉnh Đắk Lắk).",
+        "Phiên tòa thu hút đông đảo người dân đến theo dõi."
+      ],
+      "summary_paragraphs": [
+        "Ngày 22/12, TAND khu vực 8, tỉnh Đắk Lắk mở phiên xét xử sơ thẩm bị cáo Nguyễn Quang Hoàng (38 tuổi, trú xã Liên Sơn Lắk), cựu Thiếu tá CSGT Công an tỉnh Đắk Lắk, về tội “Không cứu giúp người đang ở trong tình trạng nguy hiểm đến tính mạng”. (18 tuổi, trú buôn Cư Bang, xã Cư Pơng, tỉnh Đắk Lắk).",
+        "Phiên tòa thu hút đông đảo người dân đến theo dõi. Do phòng xử án không đủ sức chứa, nhiều người phải đứng bên ngoài."
+      ],
+      "image_url": "https://cafebiz.cafebizcdn.vn/162123310254002176/2026/12/22/img-20261222-122414-12241832-1797923250506-17979232507961899045343.jpg",
+      "image_caption": "Bị cáo Nguyễn Quang Hoàng.",
+      "url": "https://cafebiz.vn/khong-cuu-nguoi-gap-nan-cuu-csgt-o-dak-lak-bi-de-nghi-muc-an-2-nam-6-thang-tu-176261222140836898.chn"
+    },
+    {
+      "id": 3,
+      "category": "SỐNG",
+      "published_at": "22/12/2026 14:34",
+      "title": "Lo ngại virus MERS-CoV từ Trung Quốc, chuyên gia nói gì về nguy cơ đại dịch?",
+      "sapo": "Trước thông tin về các trường hợp mắc MERS-CoV tại một số quốc gia, trong đó có Trung Quốc, nhiều người lo ngại nguy cơ xuất hiện một đại dịch mới tương tự COVID-19. TS.BS Ngô Thanh Hà, Phó Trưởng khoa Vi rút, Ký sinh trùng, Bệnh viện Bệnh Nhiệt đới Trung ương, phân tích về khả năng lây lan, mức độ nguy hiểm và những biện pháp người dân cần thực hiện để phòng bệnh.",
+      "highlights": [
+        "Vì sao căn bệnh này tiếp tục thu hút sự chú ý của cộng đồng và được đánh giá là nguy hiểm?",
+        "TS.BS Ngô Thanh Hà: MERS-CoV là virus gây hội chứng hô hấp cấp vùng Trung Đông (Middle East Respiratory Syndrome Coronavirus), thuộc nhóm beta-coronavirus.",
+        "Virus được phát hiện lần đầu tiên tại Ả Rập Xê Út vào năm 2012."
+      ],
+      "summary_paragraphs": [
+        "Vì sao căn bệnh này tiếp tục thu hút sự chú ý của cộng đồng và được đánh giá là nguy hiểm? TS.BS Ngô Thanh Hà: MERS-CoV là virus gây hội chứng hô hấp cấp vùng Trung Đông (Middle East Respiratory Syndrome Coronavirus), thuộc nhóm beta-coronavirus.",
+        "Virus được phát hiện lần đầu tiên tại Ả Rập Xê Út vào năm 2012. Người nhiễm MERS-CoV có thể xuất hiện các triệu chứng như sốt, ho, khó thở."
+      ],
+      "image_url": "https://cdn.tienphong.vn/images/ETcaDkEbHBn05tgaBARQYzT7hbp_kAcrVoij0p4q9zC6Mv0wnPPZAzmfKjhfxf79/bs-ha.png.avif",
+      "image_caption": "TS.BS Ngô Thanh Hà, Phó Trưởng khoa Vi rút, Ký sinh trùng, Bệnh viện Bệnh Nhiệt đới T.Ư.",
+      "url": "https://cafebiz.vn/lo-ngai-virus-mers-cov-tu-trung-quoc-chuyen-gia-noi-gi-ve-nguy-co-dai-dich-176261222133501967.chn"
+    },
+    {
+      "id": 4,
+      "category": "SỐNG",
+      "published_at": "22/12/2026 14:33",
+      "title": "Đối thủ đáng gờm bất ngờ trở lại, quyền lực của Tổng thống Zelensky nguy cơ lung lay",
+      "sapo": "Tổng thống Ukraine Volodymir Zelensky có thể phải đối mặt với thách thức chính trị mới, sau khi đối thủ của ông - cựu Tổng tư lệnh quân đội Valery Zaluzhnyi, từ chức Đại sứ Ukraine tại London vì bất đồng với nhà lãnh đạo đương nhiệm.",
+      "highlights": [
+        "Cả ông Zelensky và ông Zaluzhnyi - người từ lâu đã nổi lên trong các cuộc thăm dò dư luận như một trong những ứng cử viên tổng thống tiềm năng hàng đầu, đều chưa phát biểu công khai sau khi nhà ngoại giao 53 tuổi này từ...",
+        "Ông Zaluzhnyi vẫn im lặng về việc có bước vào chính trường hay không.",
+        "Ukraine không tổ chức bầu cử trong thời chiến vì vẫn áp dụng thiết quân luật từ năm 2022."
+      ],
+      "summary_paragraphs": [
+        "Cả ông Zelensky và ông Zaluzhnyi - người từ lâu đã nổi lên trong các cuộc thăm dò dư luận như một trong những ứng cử viên tổng thống tiềm năng hàng đầu, đều chưa phát biểu công khai sau khi nhà ngoại giao 53 tuổi này từ chức vào cuối tuần trước. Ông Zaluzhnyi vẫn im lặng về việc có bước vào chính trường hay không.",
+        "Ukraine không tổ chức bầu cử trong thời chiến vì vẫn áp dụng thiết quân luật từ năm 2022. Hiện cũng chưa có dấu hiệu cho thấy nước này sắp đạt được thỏa thuận chấm dứt cuộc xung đột."
+      ],
+      "image_url": "https://cdn.tienphong.vn/images/4aI1vV9cPgHuryr2iW80SVZ9HdNeGuk91vJ6CFBq7YGq16zO9Oe838Z1y-nOqImF/img-4493.jpg.avif",
+      "image_caption": "Ông Valery Zaluzhnyi - cựu Tổng tư lệnh quân đội Ukraine. (Ảnh: Reuters)",
+      "url": "https://cafebiz.vn/doi-thu-dang-gom-bat-ngo-tro-lai-quyen-luc-cua-tong-thong-zelensky-nguy-co-lung-lay-176261222135403517.chn"
+    },
+    {
+      "id": 5,
+      "category": "CÔNG NGHỆ",
+      "published_at": "22/12/2026 14:30",
+      "title": "Tìm hiểu hai giải pháp Tổng đài AI dành cho doanh nghiệp quy mô vừa và lớn",
+      "sapo": "Doanh nghiệp quy mô lớn cần tổng đài AI có khả năng xử lý tải cao, đảm bảo SLA, bảo mật dữ liệu và tích hợp hệ thống. Dưới đây là hai giải pháp đáng tham khảo tại Việt Nam.",
+      "highlights": [
+        "‏Bizfly Cloud Tổng đài AI – Giải pháp cho doanh nghiệp cần mở rộng quy mô linh hoạt‏  ‏Bizfly Cloud Tổng đài AI là giải pháp phát triển tại Việt Nam, hướng đến doanh nghiệp có lưu lượng tương tác lớn và mạng lưới vận hàn...",
+        "Nền tảng hỗ trợ xử lý tới 500 cuộc gọi đồng thời, đáp ứng tới 2.000 cuộc gọi trong 2 giờ, phù hợp với hoạt động chăm sóc khách hàng, tư vấn và tiếp nhận yêu cầu trên quy mô lớn.‏  ‏Hệ thống có SLA uptime 99,5%, độ trễ p9...",
+        "Thông qua API mở, Tổng đài AI có thể kết nối CRM, ERP và các hệ thống dữ liệu nội bộ để tra cứu thông tin, ghi nhận yêu cầu và cập nhật lịch sử tương tác.‏  ‏Một lợi thế khác là khả năng triển khai đa dạng gồm Cloud, On-..."
+      ],
+      "summary_paragraphs": [
+        "‏Bizfly Cloud Tổng đài AI – Giải pháp cho doanh nghiệp cần mở rộng quy mô linh hoạt‏  ‏Bizfly Cloud Tổng đài AI là giải pháp phát triển tại Việt Nam, hướng đến doanh nghiệp có lưu lượng tương tác lớn và mạng lưới vận hành nhiều chi nhánh. Nền tảng hỗ trợ xử lý tới 500 cuộc gọi đồng thời, đáp ứng tới 2.000 cuộc gọi trong 2 giờ, phù hợp với hoạt động chăm sóc khách hàng, tư vấn và tiếp nhận yêu cầu trên quy mô lớn.‏  ‏Hệ thống có SLA uptime 99,5%, độ trễ p95 khoảng 0,5–1,5 giây, giúp duy trì trải nghiệm hội thoại liền mạch.",
+        "Thông qua API mở, Tổng đài AI có thể kết nối CRM, ERP và các hệ thống dữ liệu nội bộ để tra cứu thông tin, ghi nhận yêu cầu và cập nhật lịch sử tương tác.‏  ‏Một lợi thế khác là khả năng triển khai đa dạng gồm Cloud, On-premise và Managed Service, đáp ứng nhu cầu kiểm soát hạ tầng và dữ liệu khác nhau. Doanh nghiệp cũng có thể thiết lập phân luồng cuộc gọi theo chi nhánh, khu vực hoặc bộ phận phụ trách.‏  ‏Được phát triển trên nền tảng AiTP của VCCorp, Tổng đài AI Bizfly Cloud lưu dữ liệu trên hạ tầng cloud tại Việt Nam theo mặc định."
+      ],
+      "image_url": "https://cafebiz.cafebizcdn.vn/162123310254002176/2026/12/22/photo-1-17979151684462023107147-1797922662783-17979226642591396087649.png",
+      "image_caption": "Ảnh minh họa: Tìm hiểu hai giải pháp Tổng đài AI dành cho doanh nghiệp quy mô vừa và lớn",
+      "url": "https://cafebiz.vn/tim-hieu-hai-giai-phap-tong-dai-ai-danh-cho-doanh-nghiep-quy-mo-vua-va-lon-176261222135735572.chn"
+    }
+  ]
+}

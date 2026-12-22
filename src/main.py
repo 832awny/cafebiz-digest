@@ -1,26 +1,36 @@
-"""Main entrypoint for cafebiz-digest."""
+"""Main entrypoint for cafebiz-digest (GitHub Pages web edition)."""
 
 from __future__ import annotations
 
 import argparse
 import logging
 import os
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .docx_builder import build_digest_docx
 from .scraper import fetch_latest_articles
 from .summarizer import summarize_articles
-from .telegram_sender import send_docx_to_telegram
-
-VN_TZ = timezone(timedelta(hours=7))
+from .telegram_sender import DEFAULT_WEB_URL, send_digest_notification
+from .web_builder import build_web_data
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate CafeBiz Digest .docx and send to Telegram.")
+    parser = argparse.ArgumentParser(
+        description="Build CafeBiz Digest JSON for GitHub Pages and send a Telegram notification."
+    )
     parser.add_argument("--count", type=int, default=50, help="Number of articles to include (default: 50).")
-    parser.add_argument("--output-dir", type=str, default="output", help="Directory for the generated .docx file.")
-    parser.add_argument("--skip-telegram", action="store_true", help="Build .docx without sending to Telegram.")
+    parser.add_argument(
+        "--output",
+        type=str,
+        default="docs/data/latest.json",
+        help="Path for the generated JSON data file (default: docs/data/latest.json).",
+    )
+    parser.add_argument(
+        "--web-url",
+        type=str,
+        default=DEFAULT_WEB_URL,
+        help=f"Published GitHub Pages URL (default: {DEFAULT_WEB_URL}).",
+    )
+    parser.add_argument("--skip-telegram", action="store_true", help="Build JSON without sending Telegram notification.")
     args = parser.parse_args()
 
     logging.basicConfig(
@@ -29,7 +39,7 @@ def main() -> int:
     )
     logger = logging.getLogger("cafebiz-digest")
 
-    logger.info("Starting CafeBiz Digest (target=%d articles)...", args.count)
+    logger.info("Starting CafeBiz Digest web build (target=%d articles)...", args.count)
     articles = fetch_latest_articles(target_count=args.count)
     if not articles:
         logger.error("No articles were collected from cafebiz.vn.")
@@ -37,16 +47,14 @@ def main() -> int:
 
     summarize_articles(articles, api_key=os.getenv("GEMINI_API_KEY"))
 
-    today_tag = datetime.now(VN_TZ).strftime("%Y%m%d_%H%M")
-    out_file = Path(args.output_dir) / f"CafeBiz_Digest_{today_tag}.docx"
-    build_digest_docx(articles, out_file)
+    out_file = build_web_data(articles, output_path=Path(args.output))
 
     if args.skip_telegram:
-        logger.info("Skipping Telegram upload (--skip-telegram). File ready at: %s", out_file)
+        logger.info("Skipping Telegram notification (--skip-telegram). Data ready at: %s", out_file)
     else:
-        send_docx_to_telegram(
-            out_file,
+        send_digest_notification(
             articles,
+            web_url=args.web_url,
             bot_token=os.getenv("TELEGRAM_BOT_TOKEN"),
             chat_id=os.getenv("TELEGRAM_CHAT_ID"),
         )

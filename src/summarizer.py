@@ -17,7 +17,8 @@ logger = logging.getLogger(__name__)
 
 GEMINI_MODELS = [
     "gemini-2.5-flash",
-    "gemini-2.0-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-flash-latest",
 ]
 
 BATCH_SIZE = 5
@@ -33,6 +34,8 @@ def _call_gemini(api_key: str, prompt: str, model: str) -> Optional[str]:
         },
     }
     resp = requests.post(url, json=payload, timeout=90)
+    if resp.status_code == 404:
+        raise RuntimeError(f"MODEL_NOT_FOUND:{model}")
     if resp.status_code == 429:
         raise RuntimeError("RATE_LIMITED")
     resp.raise_for_status()
@@ -136,6 +139,9 @@ def _summarize_batch(api_key: str, batch: list[Article]) -> None:
                 return
             except Exception as exc:
                 last_err = exc
+                if "MODEL_NOT_FOUND:" in str(exc):
+                    logger.warning("Gemini model '%s' returned 404; trying next fallback model.", model)
+                    break
                 wait = 4 * (attempt + 1)
                 if "RATE_LIMITED" in str(exc):
                     wait = 12 * (attempt + 1)
