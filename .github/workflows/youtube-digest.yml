@@ -2,7 +2,7 @@ name: YouTube Digest
 
 on:
   schedule:
-    # 20:00 tối Thứ 7 (UTC+7) = 13:00 UTC
+    # Hàng tuần 20:00 tối Thứ 7 (UTC+7) = 13:00 UTC
     - cron: '0 13 * * 6'
   workflow_dispatch:
 
@@ -27,49 +27,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check biweekly schedule (even week)
-        id: schedule_check
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "Manual trigger detected -> running now."
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-          else
-            WEEK=$(date -u +%V)
-            # Strip leading zero so shell arithmetic treats it as base 10
-            WEEK_NUM=$((10#$WEEK))
-            echo "Current ISO week (UTC): $WEEK_NUM"
-            if [ $((WEEK_NUM % 2)) -eq 0 ]; then
-              echo "Even week -> running YouTube Digest."
-              echo "should_run=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "Odd week -> skipping scheduled run (runs every 2 weeks)."
-              echo "should_run=false" >> "$GITHUB_OUTPUT"
-            fi
-          fi
-
       - name: Set up Python
-        if: steps.schedule_check.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: 'pip'
 
       - name: Install dependencies
-        if: steps.schedule_check.outputs.should_run == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Build YouTube digest archive and send Telegram notification
-        if: steps.schedule_check.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -m src.youtube_main --count 50 --per-channel 25 --data-dir docs/data/youtube --retention-days 60
+        run: python -m src.youtube_main --count 21 --per-channel 7 --scan-per-channel 20 --data-dir docs/data/youtube --retention-days 60
 
       - name: Commit and push updated data archive
-        if: steps.schedule_check.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -83,16 +59,13 @@ jobs:
           fi
 
       - name: Configure GitHub Pages
-        if: steps.schedule_check.outputs.should_run == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
-        if: steps.schedule_check.outputs.should_run == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs
 
       - name: Deploy to GitHub Pages
-        if: steps.schedule_check.outputs.should_run == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
