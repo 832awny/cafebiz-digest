@@ -24,16 +24,17 @@ GEMINI_MODELS = [
 BATCH_SIZE = 5
 
 
-def _call_gemini(api_key: str, prompt: str, model: str) -> Optional[str]:
+def _call_gemini(api_key: str, prompt: str, model: str, parts: Optional[list[dict]] = None, timeout: int = 90) -> Optional[str]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    content_parts = parts if parts is not None else [{"text": prompt}]
     payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
+        "contents": [{"parts": content_parts}],
         "generationConfig": {
             "temperature": 0.2,
             "responseMimeType": "application/json",
         },
     }
-    resp = requests.post(url, json=payload, timeout=90)
+    resp = requests.post(url, json=payload, timeout=timeout)
     if resp.status_code == 404:
         raise RuntimeError(f"MODEL_NOT_FOUND:{model}")
     if resp.status_code == 429:
@@ -43,10 +44,88 @@ def _call_gemini(api_key: str, prompt: str, model: str) -> Optional[str]:
     candidates = data.get("candidates") or []
     if not candidates:
         return None
-    parts = candidates[0].get("content", {}).get("parts", [])
-    if not parts:
+    out_parts = candidates[0].get("content", {}).get("parts", [])
+    if not out_parts:
         return None
-    return parts[0].get("text")
+    return out_parts[0].get("text")
+
+
+def _extract_json_object(raw_text: str) -> dict:
+    raw_text = (raw_text or "").strip()
+    try:
+        parsed = json.loads(raw_text)
+        if isinstance(parsed, dict):
+            return parsed
+        if isinstance(parsed, list) and parsed and isinstance(parsed[0], dict):
+            return parsed[0]
+    except json.JSONDecodeError:
+        pass
+    match = re.search(r"\{.*\}", raw_text, flags=re.DOTALL)
+    if match:
+        parsed = json.loads(match.group(0))
+        if isinstance(parsed, dict):
+            return parsed
+    raise ValueError("Could not parse JSON object from Gemini response")
+
+
+def call_gemini_video_json(api_key: str, video_url: str, prompt: str) -> Optional[dict]:
+    """Pass a public YouTube URL directly to Gemini via fileData (video/mp4) and return parsed JSON."""
+    parts = [
+        {
+            "fileData": {
+                "fileUri": video_url,
+                "mimeType": "video/mp4",
+            }
+        },
+        {"text": prompt},
+    ]
+    last_err: Optional[Exception] = None
+    for model in GEMINI_MODELS:
+        for attempt in range(2):
+            try:
+                raw = _call_gemini(api_key, prompt, model, parts=parts, timeout=180)
+                return _extract_json_object(raw or "")
+            except Exception as exc:
+                last_err = exc
+                msg = str(exc)
+                if "MODEL_NOT_FOUND:" in msg:
+                    logger.warning("Gemini model '%s' returned 404; trying next fallback model.", model)
+                    break
+                if "RATE_LIMITED" in msg:
+                    wait = 15 * (attempt + 1)
+                    logger.warning("Gemini (%s) rate-limited (429) on video %s; waiting %ds...", model, video_url, wait)
+                    time.sleep(wait)
+                    continue
+                # Non-retryable video errors (e.g., private/too long/unsupported) fail fast
+                logger.warning("Gemini (%s) direct video call failed for %s: %s", model, video_url, exc)
+                break
+
+    logger.error("Direct Gemini video summarization failed for %s (%s).", video_url, last_err)
+    return None
+
+
+def call_gemini_object_json(api_key: str, prompt: str) -> Optional[dict]:
+    """Text-only Gemini JSON object caller with model fallback (404 fail-fast, 429 backoff)."""
+    last_err: Optional[Exception] = None
+    for model in GEMINI_MODELS:
+        for attempt in range(2):
+            try:
+                raw = _call_gemini(api_key, prompt, model, timeout=90)
+                return _extract_json_object(raw or "")
+            except Exception as exc:
+                last_err = exc
+                msg = str(exc)
+                if "MODEL_NOT_FOUND:" in msg:
+                    logger.warning("Gemini model '%s' returned 404; trying next fallback model.", model)
+                    break
+                wait = 6 * (attempt + 1)
+                if "RATE_LIMITED" in msg:
+                    wait = 15 * (attempt + 1)
+                logger.warning("Gemini (%s) text call failed (attempt %d): %s. Retrying in %ds...", model, attempt + 1, exc, wait)
+                time.sleep(wait)
+
+    logger.error("Text Gemini object call failed (%s).", last_err)
+    return None
 
 
 def _extract_json_array(raw_text: str) -> list[dict]:

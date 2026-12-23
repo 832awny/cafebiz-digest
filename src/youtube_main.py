@@ -1,4 +1,4 @@
-"""Main entrypoint for YouTube Digest (3 channels, state tracking, 60-day archive)."""
+"""Main entrypoint for YouTube Digest using direct Gemini video reading (fileData)."""
 
 from __future__ import annotations
 
@@ -6,13 +6,12 @@ import argparse
 import json
 import logging
 import os
-import re
 import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .summarizer import call_gemini_json
+from .summarizer import call_gemini_object_json, call_gemini_video_json
 from .telegram_sender import DEFAULT_WEB_URL, send_youtube_notification
 from .youtube_scraper import (
     YouTubeVideo,
@@ -25,95 +24,113 @@ logger = logging.getLogger("youtube-digest")
 
 VN_TZ = timezone(timedelta(hours=7))
 CHANNEL_ORDER = ["Tài chính & Kinh doanh", "Thầy Trần Việt Quân", "CafeLand"]
-BATCH_SIZE = 5
 RETENTION_DAYS = 60
+MIN_DESCRIPTION_FALLBACK_LEN = 200
+GEMINI_SLEEP_SECONDS = 5
 
 
-def _fallback_summarize_video(video: YouTubeVideo) -> None:
-    """Clean extractive fallback if Gemini is unavailable or fails."""
-    source_text = video.transcript if video.transcript_source == "transcript" else (video.description or video.title)
-    cleaned = re.sub(r"\s+", " ", source_text).strip()
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", cleaned) if len(s.strip()) >= 25]
+def _build_video_prompt(video: YouTubeVideo) -> str:
+    return (
+        "Bạn là biên tập viên phân tích chuyên sâu về tài chính, kinh doanh, triết lý sống và bất động sản.\n"
+        f"Hãy trực tiếp xem và nghe kỹ nội dung video này từ kênh \"{video.channel_tag}\" "
+        f"(tiêu đề gốc: \"{video.title}\").\n\n"
+        "YÊU CẦU BẮT BUỘC (100% TIẾNG VIỆT):\n"
+        '- "title_vi": Tiêu đề tiếng Việt ngắn gọn, rõ nghĩa, đúng nội dung chính của video (nếu tiêu đề gốc là tiếng Anh phải dịch chuẩn sang tiếng Việt).\n'
+        '- "highlights": Mảng gồm 3 đến 5 ý chính CỤ THỂ (phải nêu rõ số liệu, luận điểm, dẫn chứng, hoặc bài học thực tế được nói trong video; TUYỆT ĐỐI CẤM viết chung chung hay lặp lại tiêu đề; không thêm dấu gạch đầu dòng ở đầu câu).\n'
+        '- "summary": 1 đoạn văn tóm tắt ngắn gọn (3–4 câu) thể hiện trọn vẹn nội dung cốt lõi và thông điệp của video.\n\n'
+        "Chỉ trả về MỘT object JSON hợp lệ, không thêm markdown hay giải thích ngoài JSON:\n"
+        '{"title_vi": "...", "highlights": ["...", "...", "..."], "summary": "..."}'
+    )
 
-    if not video.highlights:
-        if sentences:
-            video.highlights = [
-                s[:220].rstrip(" ,;") + ("..." if len(s) > 220 else "")
-                for s in sentences[:3]
-            ]
-        else:
-            note = "Chưa có phụ đề chi tiết — tóm tắt từ thông tin tiêu đề video."
-            video.highlights = [video.title, note]
 
-    if not video.summary_paragraphs:
-        if len(sentences) >= 2:
-            video.summary_paragraphs = [" ".join(sentences[:3])[:500]]
-        elif cleaned:
-            video.summary_paragraphs = [cleaned[:400]]
-        else:
-            video.summary_paragraphs = [f"Video từ kênh {video.channel_tag}: {video.title}."]
+def _build_description_fallback_prompt(video: YouTubeVideo) -> str:
+    return (
+        "Bạn là biên tập viên phân tích chuyên sâu.\n"
+        "Không đọc được video trực tiếp, hãy tóm tắt dựa trên tiêu đề và mô tả chi tiết dưới đây của video "
+        f"từ kênh \"{video.channel_tag}\".\n"
+        "YÊU CẦU BẮT BUỘC (100% TIẾNG VIỆT):\n"
+        '- "title_vi": Tiêu đề tiếng Việt chuẩn, rõ nghĩa.\n'
+        '- "highlights": 3 đến 5 gạch đầu dòng Ý CHÍNH cụ thể rút ra từ phần mô tả (không lặp lại tiêu đề, không bịa số liệu).\n'
+        '- "summary": 1 đoạn văn tóm tắt ngắn gọn (3–4 câu) về nội dung chính.\n\n'
+        f"Tiêu đề gốc: {video.title}\n"
+        f"Mô tả video:\n{video.description[:4000]}\n\n"
+        "Chỉ trả về MỘT object JSON hợp lệ."
+    )
+
+
+def _apply_gemini_result(video: YouTubeVideo, result: dict, source: str) -> bool:
+    title_vi = str(result.get("title_vi") or "").strip()
+    raw_hl = result.get("highlights") or []
+    highlights = [str(x).lstrip("•-–—* ").strip() for x in raw_hl if str(x).strip()][:5]
+    summary = str(result.get("summary") or "").strip()
+
+    if len(highlights) < 2 or not summary:
+        return False
+
+    if title_vi:
+        video.title = title_vi
+    video.highlights = highlights
+    video.summary_paragraphs = [summary]
+    video.transcript_source = source
+    return True
 
 
 def summarize_videos(videos: list[YouTubeVideo], api_key: str | None = None) -> list[YouTubeVideo]:
-    """Summarize YouTube videos in batches using Gemini API (shared fallback models)."""
+    """Read each YouTube video directly via Gemini fileData; skip videos with no usable content."""
     key = (api_key or os.getenv("GEMINI_API_KEY") or "").strip()
     if not key:
-        logger.warning("GEMINI_API_KEY not set; using extractive fallback summaries for YouTube videos.")
-        for v in videos:
-            _fallback_summarize_video(v)
-        return videos
+        logger.error("GEMINI_API_KEY is not set; cannot summarize videos directly with Gemini.")
+        return []
 
+    summarized: list[YouTubeVideo] = []
     total = len(videos)
-    for start in range(0, total, BATCH_SIZE):
-        batch = videos[start : start + BATCH_SIZE]
-        logger.info("Summarizing YouTube videos %d-%d of %d...", start + 1, start + len(batch), total)
 
-        payload = []
-        for idx, v in enumerate(batch):
-            content_text = v.transcript[:4500] if v.transcript_source == "transcript" else v.description[:2000]
-            payload.append(
-                {
-                    "id": idx,
-                    "channel": v.channel_tag,
-                    "source_type": "phụ đề video" if v.transcript_source == "transcript" else "tiêu đề & mô tả",
-                    "title": v.title,
-                    "content": content_text,
-                }
-            )
-
-        prompt = (
-            "Bạn là biên tập viên tóm tắt video YouTube chuyên sâu (tài chính, kinh doanh, triết lý sống, bất động sản).\n"
-            "Hãy đọc dữ liệu từng video dưới đây và trả về một JSON array; mỗi phần tử gồm:\n"
-            '- "id": số nguyên khớp với id đầu vào\n'
-            '- "highlights": mảng gồm ĐÚNG 3 đến 4 ý chính súc tích, thực tế (không thêm ký hiệu bullet ở đầu dòng)\n'
-            '- "summary_paragraphs": mảng gồm 1 đến 2 đoạn tóm tắt ngắn gọn, rõ ràng (không bịa số liệu ngoài nội dung cung cấp; nếu chỉ có tiêu đề & mô tả thì nêu rõ dựa trên thông tin mô tả video)\n\n'
-            "Chỉ trả về JSON array hợp lệ, không thêm markdown hay giải thích.\n\n"
-            f"Dữ liệu đầu vào:\n{json.dumps(payload, ensure_ascii=False)}"
+    for idx, video in enumerate(videos, start=1):
+        logger.info(
+            "[%d/%d] Summarizing via Gemini direct video: %s (%s)",
+            idx,
+            total,
+            video.title,
+            video.url,
         )
 
-        results = call_gemini_json(key, prompt)
-        if not results:
-            for v in batch:
-                _fallback_summarize_video(v)
-            continue
+        # 1. Direct YouTube URL reading via Gemini fileData (video/mp4)
+        direct_prompt = _build_video_prompt(video)
+        result = call_gemini_video_json(key, video.url, direct_prompt)
+        if result and _apply_gemini_result(video, result, source="video"):
+            summarized.append(video)
+            logger.info("[%d/%d] OK (direct video) -> %s", idx, total, video.title)
+        else:
+            # 2. Only fallback if description is substantial (> 200 chars)
+            if len(video.description.strip()) > MIN_DESCRIPTION_FALLBACK_LEN:
+                logger.info(
+                    "[%d/%d] Direct video failed; trying description fallback (%d chars)...",
+                    idx,
+                    total,
+                    len(video.description.strip()),
+                )
+                time.sleep(GEMINI_SLEEP_SECONDS)
+                fb_prompt = _build_description_fallback_prompt(video)
+                fb_result = call_gemini_object_json(key, fb_prompt)
+                if fb_result and _apply_gemini_result(video, fb_result, source="description"):
+                    summarized.append(video)
+                    logger.info("[%d/%d] OK (description fallback) -> %s", idx, total, video.title)
+                else:
+                    logger.warning("[%d/%d] SKIPPED (description fallback failed): %s", idx, total, video.video_id)
+            else:
+                logger.warning(
+                    "[%d/%d] SKIPPED (direct video failed and description too short: %d chars): %s",
+                    idx,
+                    total,
+                    len(video.description.strip()),
+                    video.video_id,
+                )
 
-        by_id = {int(item["id"]): item for item in results if isinstance(item, dict) and "id" in item}
-        for idx, v in enumerate(batch):
-            item = by_id.get(idx)
-            if not item:
-                _fallback_summarize_video(v)
-                continue
-            hl = item.get("highlights") or []
-            v.highlights = [str(x).lstrip("•-–— ").strip() for x in hl if str(x).strip()][:4]
-            sp = item.get("summary_paragraphs") or []
-            v.summary_paragraphs = [str(x).strip() for x in sp if str(x).strip()][:2]
-            if not v.highlights or not v.summary_paragraphs:
-                _fallback_summarize_video(v)
+        if idx < total:
+            logger.info("Sleeping %ds to respect Gemini API rate limit...", GEMINI_SLEEP_SECONDS)
+            time.sleep(GEMINI_SLEEP_SECONDS)
 
-        if start + BATCH_SIZE < total:
-            time.sleep(1.5)
-
-    return videos
+    return summarized
 
 
 def _parse_entry_dt(entry: dict) -> datetime | None:
@@ -177,8 +194,8 @@ def save_youtube_archive(
                 "upload_date": v.upload_date,
                 "duration": v.duration_str,
                 "transcript_source": v.transcript_source,
-                "highlights": v.highlights[:4],
-                "summary_paragraphs": v.summary_paragraphs[:2],
+                "highlights": v.highlights[:5],
+                "summary_paragraphs": v.summary_paragraphs[:1],
             }
         )
 
@@ -197,7 +214,6 @@ def save_youtube_archive(
     snapshot_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("Saved YouTube snapshot to %s (%d videos).", snapshot_path, len(videos))
 
-    # Update index.json (newest first), prune only older than retention_days (>= 60 days)
     index_path = out_dir / "index.json"
     existing_index = _load_json(index_path, {"runs": []})
     runs = existing_index.get("runs", []) if isinstance(existing_index, dict) else []
@@ -250,14 +266,20 @@ def save_youtube_archive(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Summarize new YouTube videos from 3 channels and send a Telegram notification."
+        description="Summarize new YouTube videos directly via Gemini API and send a Telegram notification."
     )
-    parser.add_argument("--count", type=int, default=50, help="Max total new videos to summarize (default: 50).")
+    parser.add_argument("--count", type=int, default=15, help="Max total new videos to summarize (default: 15).")
     parser.add_argument(
         "--per-channel",
         type=int,
-        default=25,
-        help="Max latest videos to inspect per channel via yt-dlp (default: 25).",
+        default=5,
+        help="Max new videos to pick per channel (default: 5, balanced across 3 channels).",
+    )
+    parser.add_argument(
+        "--scan-per-channel",
+        type=int,
+        default=20,
+        help="Max latest videos to inspect per channel via yt-dlp (default: 20).",
     )
     parser.add_argument(
         "--data-dir",
@@ -290,13 +312,14 @@ def main() -> int:
     seen_ids = load_seen_state(state_path)
     logger.info("Loaded %d previously seen video ID(s) from %s.", len(seen_ids), state_path)
 
-    videos = fetch_new_youtube_videos(
+    candidates = fetch_new_youtube_videos(
         seen_ids=seen_ids,
         max_total=args.count,
-        per_channel_scan=args.per_channel,
+        per_channel_limit=args.per_channel,
+        scan_per_channel=args.scan_per_channel,
     )
 
-    if not videos:
+    if not candidates:
         logger.info("No new YouTube videos found since last run.")
         if not args.skip_telegram:
             send_youtube_notification(
@@ -307,16 +330,19 @@ def main() -> int:
             )
         return 0
 
-    summarize_videos(videos, api_key=os.getenv("GEMINI_API_KEY"))
+    summarized = summarize_videos(candidates, api_key=os.getenv("GEMINI_API_KEY"))
+    if not summarized:
+        logger.warning("No videos produced valid summaries in this run; state.json not updated.")
+        return 0
 
     snapshot_path, items = save_youtube_archive(
-        videos,
+        summarized,
         data_dir=data_dir,
         retention_days=args.retention_days,
     )
 
-    # Persist newly summarized IDs into state.json
-    new_seen = seen_ids | {v.video_id for v in videos}
+    # Persist only successfully summarized video IDs into state.json
+    new_seen = seen_ids | {v.video_id for v in summarized}
     save_seen_state(new_seen, updated_iso=datetime.now(VN_TZ).isoformat(), state_path=state_path)
     logger.info("Updated %s (%d total seen IDs).", state_path, len(new_seen))
 
