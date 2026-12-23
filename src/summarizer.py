@@ -16,12 +16,47 @@ from .scraper import Article
 logger = logging.getLogger(__name__)
 
 GEMINI_MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
     "gemini-flash-latest",
 ]
 
 BATCH_SIZE = 5
+RATE_LIMIT_WAIT_SECONDS = 60
+RETRY_503_WAIT_SECONDS = 20
+MAX_RETRIES = 2
+
+_discovered_models_cache: Optional[list[str]] = None
+
+
+def _get_candidate_models(api_key: str) -> list[str]:
+    """Start with gemini-flash-latest; lazily append live generateContent Flash models if needed."""
+    global _discovered_models_cache
+    if _discovered_models_cache is not None:
+        return _discovered_models_cache
+
+    models = list(GEMINI_MODELS)
+    try:
+        resp = requests.get(
+            f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}",
+            timeout=20,
+        )
+        if resp.ok:
+            data = resp.json()
+            extra: list[str] = []
+            for m in data.get("models", []):
+                methods = m.get("supportedGenerationMethods") or []
+                name = str(m.get("name") or "").replace("models/", "")
+                if "generateContent" not in methods or not name:
+                    continue
+                if "flash" in name.lower() and not any(bad in name.lower() for bad in ("image", "tts", "audio", "embedding", "lite-preview-old")):
+                    if name not in models and name not in extra:
+                        extra.append(name)
+            models.extend(extra[:4])
+            logger.info("Candidate Gemini models: %s", models)
+    except Exception as exc:
+        logger.debug("Could not fetch Gemini model list: %s", exc)
+
+    _discovered_models_cache = models
+    return models
 
 
 def _call_gemini(api_key: str, prompt: str, model: str, parts: Optional[list[dict]] = None, timeout: int = 90) -> Optional[str]:
@@ -34,11 +69,16 @@ def _call_gemini(api_key: str, prompt: str, model: str, parts: Optional[list[dic
             "responseMimeType": "application/json",
         },
     }
-    resp = requests.post(url, json=payload, timeout=timeout)
+    try:
+        resp = requests.post(url, json=payload, timeout=timeout)
+    except requests.exceptions.Timeout as exc:
+        raise RuntimeError("TIMEOUT") from exc
     if resp.status_code == 404:
         raise RuntimeError(f"MODEL_NOT_FOUND:{model}")
     if resp.status_code == 429:
         raise RuntimeError("RATE_LIMITED")
+    if resp.status_code == 503:
+        raise RuntimeError("SERVICE_UNAVAILABLE")
     resp.raise_for_status()
     data = resp.json()
     candidates = data.get("candidates") or []
@@ -80,8 +120,8 @@ def call_gemini_video_json(api_key: str, video_url: str, prompt: str) -> Optiona
         {"text": prompt},
     ]
     last_err: Optional[Exception] = None
-    for model in GEMINI_MODELS:
-        for attempt in range(2):
+    for model in _get_candidate_models(api_key):
+        for attempt in range(MAX_RETRIES + 1):
             try:
                 raw = _call_gemini(api_key, prompt, model, parts=parts, timeout=180)
                 return _extract_json_object(raw or "")
@@ -91,12 +131,20 @@ def call_gemini_video_json(api_key: str, video_url: str, prompt: str) -> Optiona
                 if "MODEL_NOT_FOUND:" in msg:
                     logger.warning("Gemini model '%s' returned 404; trying next fallback model.", model)
                     break
-                if "RATE_LIMITED" in msg:
-                    wait = 15 * (attempt + 1)
-                    logger.warning("Gemini (%s) rate-limited (429) on video %s; waiting %ds...", model, video_url, wait)
-                    time.sleep(wait)
+                if "RATE_LIMITED" in msg and attempt < MAX_RETRIES:
+                    logger.warning(
+                        "Gemini (%s) rate-limited (429) on %s; waiting %ds before retry %d/%d...",
+                        model, video_url, RATE_LIMIT_WAIT_SECONDS, attempt + 1, MAX_RETRIES,
+                    )
+                    time.sleep(RATE_LIMIT_WAIT_SECONDS)
                     continue
-                # Non-retryable video errors (e.g., private/too long/unsupported) fail fast
+                if ("SERVICE_UNAVAILABLE" in msg or "TIMEOUT" in msg) and attempt < MAX_RETRIES:
+                    logger.warning(
+                        "Gemini (%s) transient error (%s) on %s; waiting %ds before retry %d/%d...",
+                        model, msg, video_url, RETRY_503_WAIT_SECONDS, attempt + 1, MAX_RETRIES,
+                    )
+                    time.sleep(RETRY_503_WAIT_SECONDS)
+                    continue
                 logger.warning("Gemini (%s) direct video call failed for %s: %s", model, video_url, exc)
                 break
 
@@ -105,10 +153,10 @@ def call_gemini_video_json(api_key: str, video_url: str, prompt: str) -> Optiona
 
 
 def call_gemini_object_json(api_key: str, prompt: str) -> Optional[dict]:
-    """Text-only Gemini JSON object caller with model fallback (404 fail-fast, 429 backoff)."""
+    """Text-only Gemini JSON object caller with model fallback (404 fail-fast, 503/timeout & 429 retry)."""
     last_err: Optional[Exception] = None
-    for model in GEMINI_MODELS:
-        for attempt in range(2):
+    for model in _get_candidate_models(api_key):
+        for attempt in range(MAX_RETRIES + 1):
             try:
                 raw = _call_gemini(api_key, prompt, model, timeout=90)
                 return _extract_json_object(raw or "")
@@ -118,11 +166,22 @@ def call_gemini_object_json(api_key: str, prompt: str) -> Optional[dict]:
                 if "MODEL_NOT_FOUND:" in msg:
                     logger.warning("Gemini model '%s' returned 404; trying next fallback model.", model)
                     break
-                wait = 6 * (attempt + 1)
-                if "RATE_LIMITED" in msg:
-                    wait = 15 * (attempt + 1)
-                logger.warning("Gemini (%s) text call failed (attempt %d): %s. Retrying in %ds...", model, attempt + 1, exc, wait)
-                time.sleep(wait)
+                if "RATE_LIMITED" in msg and attempt < MAX_RETRIES:
+                    logger.warning(
+                        "Gemini (%s) rate-limited (429); waiting %ds before retry %d/%d...",
+                        model, RATE_LIMIT_WAIT_SECONDS, attempt + 1, MAX_RETRIES,
+                    )
+                    time.sleep(RATE_LIMIT_WAIT_SECONDS)
+                    continue
+                if ("SERVICE_UNAVAILABLE" in msg or "TIMEOUT" in msg) and attempt < MAX_RETRIES:
+                    logger.warning(
+                        "Gemini (%s) transient error (%s); waiting %ds before retry %d/%d...",
+                        model, msg, RETRY_503_WAIT_SECONDS, attempt + 1, MAX_RETRIES,
+                    )
+                    time.sleep(RETRY_503_WAIT_SECONDS)
+                    continue
+                logger.warning("Gemini (%s) text call failed: %s", model, exc)
+                break
 
     logger.error("Text Gemini object call failed (%s).", last_err)
     return None
@@ -169,23 +228,35 @@ def _fallback_summarize(article: Article) -> None:
 
 
 def call_gemini_json(api_key: str, prompt: str) -> Optional[list[dict]]:
-    """Shared Gemini JSON caller with model fallback (404 fail-fast, 429 backoff)."""
+    """Shared Gemini JSON caller with model fallback (404 fail-fast, 503/timeout & 429 retry)."""
     last_err: Optional[Exception] = None
-    for model in GEMINI_MODELS:
-        for attempt in range(3):
+    for model in _get_candidate_models(api_key):
+        for attempt in range(MAX_RETRIES + 1):
             try:
                 raw = _call_gemini(api_key, prompt, model)
                 return _extract_json_array(raw or "")
             except Exception as exc:
                 last_err = exc
-                if "MODEL_NOT_FOUND:" in str(exc):
+                msg = str(exc)
+                if "MODEL_NOT_FOUND:" in msg:
                     logger.warning("Gemini model '%s' returned 404; trying next fallback model.", model)
                     break
-                wait = 4 * (attempt + 1)
-                if "RATE_LIMITED" in str(exc):
-                    wait = 12 * (attempt + 1)
-                logger.warning("Gemini (%s) attempt %d failed: %s. Retrying in %ds...", model, attempt + 1, exc, wait)
-                time.sleep(wait)
+                if "RATE_LIMITED" in msg and attempt < MAX_RETRIES:
+                    logger.warning(
+                        "Gemini (%s) rate-limited (429); waiting %ds before retry %d/%d...",
+                        model, RATE_LIMIT_WAIT_SECONDS, attempt + 1, MAX_RETRIES,
+                    )
+                    time.sleep(RATE_LIMIT_WAIT_SECONDS)
+                    continue
+                if ("SERVICE_UNAVAILABLE" in msg or "TIMEOUT" in msg) and attempt < MAX_RETRIES:
+                    logger.warning(
+                        "Gemini (%s) transient error (%s); waiting %ds before retry %d/%d...",
+                        model, msg, RETRY_503_WAIT_SECONDS, attempt + 1, MAX_RETRIES,
+                    )
+                    time.sleep(RETRY_503_WAIT_SECONDS)
+                    continue
+                logger.warning("Gemini (%s) call failed: %s", model, exc)
+                break
 
     logger.error("All Gemini attempts failed (%s).", last_err)
     return None

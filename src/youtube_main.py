@@ -26,7 +26,7 @@ VN_TZ = timezone(timedelta(hours=7))
 CHANNEL_ORDER = ["Tài chính & Kinh doanh", "Thầy Trần Việt Quân", "CafeLand"]
 RETENTION_DAYS = 60
 MIN_DESCRIPTION_FALLBACK_LEN = 200
-GEMINI_SLEEP_SECONDS = 5
+GEMINI_SLEEP_SECONDS = 20
 
 
 def _build_video_prompt(video: YouTubeVideo) -> str:
