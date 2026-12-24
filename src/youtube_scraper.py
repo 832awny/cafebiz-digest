@@ -107,7 +107,8 @@ class YouTubeVideo:
     upload_date: str = ""
     duration_str: str = ""
     duration_seconds: int = 0
-    transcript_source: str = "video"  # "video" | "description"
+    transcript: str = ""
+    transcript_source: str = "video"  # "transcript" | "video" | "description"
     highlights: list[str] = field(default_factory=list)
     summary_paragraphs: list[str] = field(default_factory=list)
 
@@ -236,10 +237,37 @@ def _run_ytdlp_flat_playlist(channel_url: str, max_items: int = 20) -> list[dict
     return entries
 
 
+def _fetch_transcript_text(video_id: str, max_chars: int = 8000) -> str:
+    """Try fetching Vietnamese (or English) text transcript first; return empty string on any error."""
+    try:
+        from youtube_transcript_api import YouTubeTranscriptApi
+    except ImportError:
+        return ""
+
+    try:
+        if hasattr(YouTubeTranscriptApi, "fetch"):
+            api = YouTubeTranscriptApi()
+            fetched = api.fetch(video_id, languages=["vi", "vi-VN", "en"])
+            parts = [
+                getattr(snippet, "text", "") if not isinstance(snippet, dict) else snippet.get("text", "")
+                for snippet in fetched
+            ]
+        else:
+            fetched = YouTubeTranscriptApi.get_transcript(video_id, languages=["vi", "vi-VN", "en"])
+            parts = [snippet.get("text", "") for snippet in fetched]
+
+        text = " ".join(p.replace("\n", " ").strip() for p in parts if p)
+        text = " ".join(text.split())
+        return text[:max_chars]
+    except Exception as exc:
+        logger.debug("No transcript for %s (%s); will fall back to direct video.", video_id, exc)
+        return ""
+
+
 def fetch_new_youtube_videos(
     seen_ids: set[str],
-    max_total: int = 15,
-    per_channel_limit: int = 5,
+    max_total: int = 10,
+    per_channel_limit: int = 4,
     scan_per_channel: int = 20,
 ) -> list[YouTubeVideo]:
     """Scan all 3 YouTube channels evenly and return up to max_total unseen videos."""
@@ -286,6 +314,8 @@ def fetch_new_youtube_videos(
 
             video_url = f"https://www.youtube.com/watch?v={vid}"
             dur_sec = int(entry.get("duration") or 0)
+            transcript = _fetch_transcript_text(vid)
+            src = "transcript" if len(transcript) >= 80 else "video"
 
             collected.append(
                 YouTubeVideo(
@@ -299,7 +329,8 @@ def fetch_new_youtube_videos(
                     upload_date=_format_upload_date(str(entry.get("upload_date") or "")),
                     duration_str=_format_duration(dur_sec),
                     duration_seconds=dur_sec,
-                    transcript_source="video",
+                    transcript=transcript,
+                    transcript_source=src,
                 )
             )
             session_seen.add(vid)

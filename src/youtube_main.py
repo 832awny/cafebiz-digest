@@ -26,7 +26,22 @@ VN_TZ = timezone(timedelta(hours=7))
 CHANNEL_ORDER = ["Tài chính & Kinh doanh", "Thầy Trần Việt Quân", "CafeLand"]
 RETENTION_DAYS = 60
 MIN_DESCRIPTION_FALLBACK_LEN = 200
-GEMINI_SLEEP_SECONDS = 20
+GEMINI_SLEEP_SECONDS = 5
+
+
+def _build_transcript_prompt(video: YouTubeVideo) -> str:
+    return (
+        "Bạn là biên tập viên phân tích chuyên sâu về tài chính, kinh doanh, triết lý sống và bất động sản.\n"
+        f"Hãy đọc kỹ phụ đề video dưới đây từ kênh \"{video.channel_tag}\" "
+        f"(tiêu đề gốc: \"{video.title}\").\n\n"
+        "YÊU CẦU BẮT BUỘC (100% TIẾNG VIỆT):\n"
+        '- "title_vi": Tiêu đề tiếng Việt ngắn gọn, rõ nghĩa, đúng nội dung chính (nếu gốc tiếng Anh phải dịch chuẩn).\n'
+        '- "highlights": Mảng gồm 3 đến 5 ý chính CỤ THỂ (nêu rõ số liệu, luận điểm, bài học thực tế; TUYỆT ĐỐI CẤM lặp lại tiêu đề).\n'
+        '- "summary": 1 đoạn văn tóm tắt ngắn gọn (3–4 câu) thể hiện trọn vẹn nội dung cốt lõi.\n\n'
+        f"Phụ đề video:\n{video.transcript[:7000]}\n\n"
+        "Chỉ trả về MỘT object JSON hợp lệ, không thêm markdown hay giải thích ngoài JSON:\n"
+        '{"title_vi": "...", "highlights": ["...", "...", "..."], "summary": "..."}'
+    )
 
 
 def _build_video_prompt(video: YouTubeVideo) -> str:
@@ -76,58 +91,65 @@ def _apply_gemini_result(video: YouTubeVideo, result: dict, source: str) -> bool
 
 
 def summarize_videos(videos: list[YouTubeVideo], api_key: str | None = None) -> list[YouTubeVideo]:
-    """Read each YouTube video directly via Gemini fileData; skip videos with no usable content."""
+    """Summarize each video safely: transcript text first, direct video URL fallback, then long description."""
     key = (api_key or os.getenv("GEMINI_API_KEY") or "").strip()
     if not key:
-        logger.error("GEMINI_API_KEY is not set; cannot summarize videos directly with Gemini.")
+        logger.error("GEMINI_API_KEY is not set; cannot summarize videos with Gemini.")
         return []
 
     summarized: list[YouTubeVideo] = []
     total = len(videos)
 
     for idx, video in enumerate(videos, start=1):
-        logger.info(
-            "[%d/%d] Summarizing via Gemini direct video: %s (%s)",
-            idx,
-            total,
-            video.title,
-            video.url,
-        )
+        try:
+            ok = False
 
-        # 1. Direct YouTube URL reading via Gemini fileData (video/mp4)
-        direct_prompt = _build_video_prompt(video)
-        result = call_gemini_video_json(key, video.url, direct_prompt)
-        if result and _apply_gemini_result(video, result, source="video"):
-            summarized.append(video)
-            logger.info("[%d/%d] OK (direct video) -> %s", idx, total, video.title)
-        else:
-            # 2. Only fallback if description is substantial (> 200 chars)
-            if len(video.description.strip()) > MIN_DESCRIPTION_FALLBACK_LEN:
+            # 1. Prefer text transcript first (much faster & lower token/rate-limit cost)
+            if video.transcript and len(video.transcript) >= 80:
                 logger.info(
-                    "[%d/%d] Direct video failed; trying description fallback (%d chars)...",
-                    idx,
-                    total,
-                    len(video.description.strip()),
+                    "[%d/%d] Summarizing via transcript (%d chars): %s",
+                    idx, total, len(video.transcript), video.title,
                 )
-                time.sleep(GEMINI_SLEEP_SECONDS)
+                tr_prompt = _build_transcript_prompt(video)
+                tr_result = call_gemini_object_json(key, tr_prompt, context=video.video_id)
+                if tr_result and _apply_gemini_result(video, tr_result, source="transcript"):
+                    summarized.append(video)
+                    ok = True
+                    logger.info("[%d/%d] OK (transcript) -> %s", idx, total, video.title)
+
+            # 2. Fall back to direct YouTube URL reading via Gemini fileData when no transcript
+            if not ok:
+                logger.info(
+                    "[%d/%d] Summarizing via Gemini direct video: %s (%s)",
+                    idx, total, video.title, video.url,
+                )
+                direct_prompt = _build_video_prompt(video)
+                result = call_gemini_video_json(key, video.url, direct_prompt)
+                if result and _apply_gemini_result(video, result, source="video"):
+                    summarized.append(video)
+                    ok = True
+                    logger.info("[%d/%d] OK (direct video) -> %s", idx, total, video.title)
+
+            # 3. Last resort: description fallback only when substantial (> 200 chars)
+            if not ok and len(video.description.strip()) > MIN_DESCRIPTION_FALLBACK_LEN:
+                logger.info(
+                    "[%d/%d] Trying description fallback (%d chars)...",
+                    idx, total, len(video.description.strip()),
+                )
                 fb_prompt = _build_description_fallback_prompt(video)
-                fb_result = call_gemini_object_json(key, fb_prompt)
+                fb_result = call_gemini_object_json(key, fb_prompt, context=video.video_id)
                 if fb_result and _apply_gemini_result(video, fb_result, source="description"):
                     summarized.append(video)
+                    ok = True
                     logger.info("[%d/%d] OK (description fallback) -> %s", idx, total, video.title)
-                else:
-                    logger.warning("[%d/%d] SKIPPED (description fallback failed): %s", idx, total, video.video_id)
-            else:
-                logger.warning(
-                    "[%d/%d] SKIPPED (direct video failed and description too short: %d chars): %s",
-                    idx,
-                    total,
-                    len(video.description.strip()),
-                    video.video_id,
-                )
+
+            if not ok:
+                logger.warning("[%d/%d] SKIPPED (no usable summary): %s", idx, total, video.video_id)
+        except Exception as exc:
+            logger.warning("[%d/%d] SKIPPED due to error on %s: %s", idx, total, video.video_id, exc)
 
         if idx < total:
-            logger.info("Sleeping %ds to respect Gemini API rate limit...", GEMINI_SLEEP_SECONDS)
+            logger.info("Sleeping %ds before next video...", GEMINI_SLEEP_SECONDS)
             time.sleep(GEMINI_SLEEP_SECONDS)
 
     return summarized
@@ -268,12 +290,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Summarize new YouTube videos directly via Gemini API and send a Telegram notification."
     )
-    parser.add_argument("--count", type=int, default=15, help="Max total new videos to summarize (default: 15).")
+    parser.add_argument("--count", type=int, default=10, help="Max total new videos to summarize (default: 10).")
     parser.add_argument(
         "--per-channel",
         type=int,
-        default=5,
-        help="Max new videos to pick per channel (default: 5, balanced across 3 channels).",
+        default=4,
+        help="Max new videos to pick per channel (default: 4, capped at --count 10).",
     )
     parser.add_argument(
         "--scan-per-channel",
