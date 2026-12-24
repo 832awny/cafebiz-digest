@@ -1,8 +1,21 @@
 {
-  "updated_at": "22/12/2026 17:14",
-  "updated_iso": "2026-12-22T17:14:18.650976+07:00",
+  "updated_at": "24/12/2026 11:39",
+  "updated_iso": "2026-12-24T11:39:00.091342+07:00",
   "retention_days": 60,
   "runs": [
+    {
+      "id": "2026-12-24_1139",
+      "file": "2026-12-24_1139.json",
+      "label": "Đợt 24/12/2026 11:39 (7 video)",
+      "updated_at": "24/12/2026 11:39",
+      "updated_iso": "2026-12-24T11:39:00.091342+07:00",
+      "total_videos": 7,
+      "channel_stats": {
+        "Tài chính & Kinh doanh": 4,
+        "Thầy Trần Việt Quân": 1,
+        "CafeLand": 2
+      }
+    },
     {
       "id": "2026-12-22_1714",
       "file": "2026-12-22_1714.json",
