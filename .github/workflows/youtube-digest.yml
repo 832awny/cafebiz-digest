@@ -43,7 +43,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -m src.youtube_main --count 21 --per-channel 7 --scan-per-channel 20 --data-dir docs/data/youtube --retention-days 60
+        run: python -m src.youtube_main --count 10 --per-channel 4 --scan-per-channel 20 --data-dir docs/data/youtube --retention-days 60
 
       - name: Commit and push updated data archive
         run: |
